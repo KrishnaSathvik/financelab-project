@@ -45,8 +45,8 @@ test('homepage, guide library and footer categories stay coherent', async ({ pag
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   }
   const footer = page.getByRole('navigation', { name: 'Footer', exact: true });
-  await expect(footer.getByRole('link')).toHaveCount(3);
-  for (const [label, href] of [['About', '/about'], ['Privacy', '/about#privacy'], ['Disclaimer', '/about#disclaimer']]) {
+  await expect(footer.getByRole('link')).toHaveCount(1);
+  for (const [label, href] of [['About', '/about']]) {
     await expect(footer.getByRole('link', { name: label, exact: true })).toHaveAttribute('href', href);
   }
 

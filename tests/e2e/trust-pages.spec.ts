@@ -43,11 +43,11 @@ test('old footer pages redirect to their new homes', async ({ page }) => {
   await expect(page.locator('#disclaimer')).toBeInViewport();
 });
 
-test('footer links point at the combined page', async ({ page }) => {
+test('footer has a single About link', async ({ page }) => {
   await page.goto('/');
   const footer = page.getByRole('navigation', { name: 'Footer', exact: true });
-  await expect(footer.getByRole('link')).toHaveText(['About', 'Privacy', 'Disclaimer']);
-  for (const [label, href] of [['About', '/about'], ['Privacy', '/about#privacy'], ['Disclaimer', '/about#disclaimer']]) await expect(footer.getByRole('link', { name: label, exact: true })).toHaveAttribute('href', href);
+  await expect(footer.getByRole('link')).toHaveText(['About']);
+  for (const [label, href] of [['About', '/about']]) await expect(footer.getByRole('link', { name: label, exact: true })).toHaveAttribute('href', href);
 });
 
 test('about holds dark-mode surfaces', async ({ page }) => {

@@ -12,9 +12,7 @@ export function Footer() {
             <BrandMark className="h-9 w-9 sm:h-10 sm:w-10" />{SITE_NAME}
           </div>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-7 text-[15px] text-muted sm:text-base">
-            {[["/about", "About"], ["/about#privacy", "Privacy"], ["/about#disclaimer", "Disclaimer"]].map(([href, label]) => (
-              <Link key={href} href={href} className="hover:text-primary">{label}</Link>
-            ))}
+            <Link href="/about" className="hover:text-primary">About</Link>
           </nav>
         </div>
         <p className="mt-4 text-sm leading-6 text-muted">© <CurrentYear fallback={new Date().getFullYear()} /> {SITE_NAME}. Educational estimates, not financial advice.</p>
