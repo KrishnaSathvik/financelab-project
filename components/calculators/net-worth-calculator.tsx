@@ -7,7 +7,7 @@ import { Plus, X } from "lucide-react";
 import { InputValidationError, validatePayload } from "@/lib/validation/index";
 import { evaluateCalculation } from "@/lib/calculation-result";
 import { useMemo, useState } from "react";
-import { DeviceSaveBar } from "@/components/calculator/device-save";
+import { DeviceSaveButton } from "@/components/calculator/device-save";
 import {
   CalculatorActions,
   CalculatorFrame,
@@ -55,7 +55,7 @@ const netWorthFallback: SavedNetWorth = {
 
 export function NetWorthCalculator() {
   const { calculate } = useCalculatorFlow();
-  const { value, update, save, clear, saved } = useDeviceRecord(
+  const { value, update, save, clear, saved, dirty } = useDeviceRecord(
     "net-worth",
     netWorthFallback,
   );
@@ -129,7 +129,7 @@ export function NetWorthCalculator() {
   return (
     <CalculatorFrame
       validationError={error}
-      share={<ShareBar slug="net-worth" payload={payload} />}
+      share={<div className="flex flex-wrap items-center gap-2"><DeviceSaveButton saved={saved} dirty={dirty} onSave={save} onClear={clear} /><ShareBar slug="net-worth" payload={payload} /></div>}
       title="Net Worth Calculator"
       description={calculators["net-worth"].subtitle}
       formTitle="Your balance sheet"
@@ -203,7 +203,6 @@ export function NetWorthCalculator() {
               setShowProjection(false);
             }}
           />
-          <DeviceSaveBar saved={saved} onSave={save} onClear={clear} />
         </div>
       }
       results={

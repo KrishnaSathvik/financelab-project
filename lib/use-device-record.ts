@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { modelForSlug, validatePayload } from "@/lib/validation/index";
 import { STORAGE_EVENT, STORAGE_PREFIX, clearLocal, saveLocal } from "@/lib/persistence";
 
@@ -29,18 +29,18 @@ export function useDeviceRecord<T>(key: string, fallback: T) {
   const [draft, setDraft] = useState<T | null>(null);
   const value = draft ?? stored ?? fallback;
   const saved = stored !== null;
+  // Unsaved edits exist when the list on screen differs from the stored copy.
+  const dirty = saved && draft !== null && JSON.stringify(draft) !== JSON.stringify(stored);
 
-  const update = useCallback(
-    (next: T | ((prev: T) => T)) => {
-      setDraft((current) => {
-        const prev = current ?? stored ?? fallback;
-        return typeof next === "function" ? (next as (prev: T) => T)(prev) : next;
-      });
-    },
-    [fallback, stored],
-  );
+  // Plain handlers: no effect depends on their identity, so memoizing them buys nothing.
+  const update = (next: T | ((prev: T) => T)) => {
+    setDraft((current) => {
+      const prev = current ?? stored ?? fallback;
+      return typeof next === "function" ? (next as (prev: T) => T)(prev) : next;
+    });
+  };
 
-  const save = useCallback(() => {
+  const save = () => {
     if (!validatePayload(modelForSlug[key], value).valid) {
       window.dispatchEvent(new CustomEvent("moneybasis-input-error", { detail: "Correct the invalid inputs before saving." }));
       return;
@@ -50,13 +50,14 @@ export function useDeviceRecord<T>(key: string, fallback: T) {
       return;
     }
     window.dispatchEvent(new Event(STORAGE_EVENT));
-  }, [key, value]);
+  };
 
-  const clear = useCallback(() => {
+  // Forgetting removes the stored copy but leaves the list on screen untouched.
+  const clear = () => {
     clearLocal(key);
-    setDraft(fallback);
+    setDraft(value);
     window.dispatchEvent(new Event(STORAGE_EVENT));
-  }, [fallback, key]);
+  };
 
-  return { value, update, save, clear, saved };
+  return { value, update, save, clear, saved, dirty };
 }

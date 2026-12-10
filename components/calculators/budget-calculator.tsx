@@ -6,7 +6,7 @@ import { budgetChart } from "@/lib/chart-data/adapters";
 import { Plus, X } from "lucide-react";
 import { evaluateCalculation } from "@/lib/calculation-result";
 import { useMemo } from "react";
-import { DeviceSaveBar } from "@/components/calculator/device-save";
+import { DeviceSaveButton } from "@/components/calculator/device-save";
 import { CalculatorActions, CalculatorFrame } from "@/components/calculator/frame";
 import { ResultDataTable, ResultDetailSection, moneyCell } from "@/components/calculator/result-detail";
 import { ProgressBar } from "@/components/calculator/progress-bar";
@@ -27,7 +27,7 @@ const budgetFallback: SavedBudget = { monthlyIncome: 5000, categories: defaultBu
 
 export function BudgetCalculator() {
   const { calculate } = useCalculatorFlow();
-  const { value, update, save, clear, saved } = useDeviceRecord("budget", budgetFallback);
+  const { value, update, save, clear, saved, dirty } = useDeviceRecord("budget", budgetFallback);
   const { monthlyIncome, categories } = value;
   const { result, error } = useMemo(() => evaluateCalculation(() => calculateBudget({ monthlyIncome, categories })), [monthlyIncome, categories]);
 
@@ -38,7 +38,7 @@ export function BudgetCalculator() {
   return (
     <CalculatorFrame
       validationError={error}
-      share={<ShareBar slug="budget" payload={{ monthlyIncome, categories }} />}
+      share={<div className="flex flex-wrap items-center gap-2"><DeviceSaveButton saved={saved} dirty={dirty} onSave={save} onClear={clear} /><ShareBar slug="budget" payload={{ monthlyIncome, categories }} /></div>}
       title="Monthly Budget Planner"
       description={calculators.budget.subtitle}
       formTitle="Monthly income"
@@ -96,11 +96,6 @@ export function BudgetCalculator() {
             onReset={() => {
               update(budgetFallback);
             }}
-          />
-          <DeviceSaveBar
-            saved={saved}
-            onSave={save}
-            onClear={clear}
           />
         </div>
       }

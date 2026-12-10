@@ -7,7 +7,7 @@ import { Plus, X } from "lucide-react";
 import { evaluateCalculation } from "@/lib/calculation-result";
 import { addCalendarMonths } from "@/lib/calendar";
 import { useMemo, useState } from "react";
-import { DeviceSaveBar } from "@/components/calculator/device-save";
+import { DeviceSaveButton } from "@/components/calculator/device-save";
 import {
   CalculatorActions,
   CalculatorFrame,
@@ -47,7 +47,7 @@ const emptyDraft = { name: "", balance: Number.NaN, rate: Number.NaN, minimumPay
 
 export function DebtSnowballCalculator() {
   const { calculate } = useCalculatorFlow();
-  const { value, update, save, clear, saved } = useDeviceRecord(
+  const { value, update, save, clear, saved, dirty } = useDeviceRecord(
     "debt-snowball",
     debtFallback,
   );
@@ -73,10 +73,10 @@ export function DebtSnowballCalculator() {
   return (
     <CalculatorFrame
       validationError={error}
-      share={<ShareBar
+      share={<div className="flex flex-wrap items-center gap-2"><DeviceSaveButton saved={saved} dirty={dirty} onSave={save} onClear={clear} /><ShareBar
               slug="debt-snowball"
               payload={{ monthlyBudget, debts, method }}
-            />}
+            /></div>}
       title="Debt Snowball Calculator"
       description={calculators["debt-snowball"].subtitle}
       formTitle="Your debts"
@@ -243,7 +243,6 @@ export function DebtSnowballCalculator() {
               setDraft({ name: "", balance: 0, rate: 0, minimumPayment: 0 });
             }}
           />
-          <DeviceSaveBar saved={saved} onSave={save} onClear={clear} />
         </div>
       }
       results={

@@ -115,8 +115,16 @@ test('corrupt saved record falls back, valid save survives reload', async ({ pag
   await page.getByRole('textbox', { name: 'Take-home income' }).fill('6000');
   await calculate(page);
   await page.getByRole('button', { name: 'Save on this device', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Saved on this device' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('textbox', { name: 'Take-home income' })).toHaveValue('6,000');
+  await page.getByRole('textbox', { name: 'Take-home income' }).fill('6500');
+  await expect(page.getByRole('button', { name: 'Save changes on this device', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Save changes on this device', exact: true }).click();
+  await page.getByRole('button', { name: 'Forget', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Take-home income' })).toHaveValue('6,500');
+  await page.reload();
+  await expect(page.getByRole('textbox', { name: 'Take-home income' })).toHaveValue('5,000');
 });
 test('retirement inflation changes spending basis and target comparison', async ({ page }) => {
   await page.goto('/calculators/retirement');

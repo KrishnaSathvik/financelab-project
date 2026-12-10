@@ -1,36 +1,42 @@
 "use client";
 
-export function DeviceSaveBar({
+import { Check, Save } from "lucide-react";
+
+/** Compact save control shown next to Share on calculators that hold a personal list. */
+export function DeviceSaveButton({
   saved,
+  dirty,
   onSave,
   onClear,
 }: {
   saved: boolean;
+  dirty: boolean;
   onSave: () => void;
   onClear: () => void;
 }) {
-  return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow)]">
-      <p className="text-sm font-semibold">Save on this device</p>
-      <p className="mt-1 text-sm leading-6 text-muted">
-        {saved ? "Saved locally on this device." : "Keep this list in your browser. Nothing is uploaded."}
-      </p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={onSave}
-          className="inline-flex h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-inverse hover:bg-primary-hover"
-        >
-          Save on this device
-        </button>
-        <button
-          type="button"
-          onClick={onClear}
-          className="inline-flex h-11 items-center rounded-xl border border-border px-4 text-sm font-medium hover:bg-surface"
-        >
-          Clear saved data
+  const base = "flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-medium hover:bg-surface";
+  if (saved && !dirty) {
+    return (
+      <div className="flex items-center gap-1">
+        <span className="flex min-h-11 items-center gap-2 px-2 text-sm text-muted" role="status">
+          <Check size={16} aria-hidden="true" /> Saved on this device
+        </span>
+        <button type="button" onClick={onClear} className={base} title="Remove the saved copy from this browser">
+          Forget
         </button>
       </div>
-    </div>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={onSave}
+      className={base}
+      aria-label={saved ? "Save changes on this device" : "Save on this device"}
+      title="Keep this list in this browser so it’s here next time. Nothing is uploaded."
+    >
+      <Save size={16} aria-hidden="true" />
+      {saved ? "Save changes" : "Save"}
+    </button>
   );
 }
