@@ -12,7 +12,7 @@ export function Footer() {
             <BrandMark className="h-9 w-9 sm:h-10 sm:w-10" />{SITE_NAME}
           </div>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-7 text-[15px] text-muted sm:text-base">
-            {[["/about", "About"], ["/sources", "Sources"], ["/privacy", "Privacy"], ["/disclaimer", "Disclaimer"]].map(([href, label]) => (
+            {[["/about", "About"], ["/about#privacy", "Privacy"], ["/about#disclaimer", "Disclaimer"]].map(([href, label]) => (
               <Link key={href} href={href} className="hover:text-primary">{label}</Link>
             ))}
           </nav>

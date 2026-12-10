@@ -1,60 +1,42 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, Calculator, Eye, LineChart, LockKeyhole, Search } from "lucide-react";
-import { TrustCta, TrustPage, TrustSection } from "@/components/layout/trust-page";
+import { BookOpen, Eye, LockKeyhole } from "lucide-react";
+import { TrustPage, TrustSection } from "@/components/layout/trust-page";
+import { ClearSavedData } from "@/components/privacy/clear-saved-data";
+import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "About MoneyBasis — Free, Private Financial Calculators" },
-  description:
-    "MoneyBasis builds free, private financial calculators and guides with transparent formulas, stated assumptions and cited sources. No account required.",
+  title: { absolute: `About, Privacy & Disclaimer | ${SITE_NAME}` },
+  description: `${SITE_NAME} makes free, private financial calculators and guides. Your numbers stay in your browser, and results are educational estimates, not financial advice.`,
   alternates: { canonical: "/about" },
 };
 
 const principles = [
   {
     icon: Eye,
-    title: "Understand, don't guess",
-    body: "See how a change in rate, time or contribution affects the result. The visual breakdown helps explain the number.",
+    title: "See what drives the number",
+    body: "Change a rate, a date or an amount and watch the result move.",
   },
   {
     icon: BookOpen,
-    title: "Transparent by design",
-    body: "Formulas, assumptions and original sources accompany every calculator. Estimates should be possible to inspect.",
+    title: "Open math",
+    body: "Every calculator shows its formula, its assumptions and its sources.",
   },
   {
     icon: LockKeyhole,
     title: "Private by default",
-    body: "Calculations run in your browser. Supported saved records remain on this device unless you choose to share them.",
+    body: "The math runs in your browser. No account, and nothing you type is uploaded.",
   },
 ] as const;
 
-const steps = [
-  { index: "01", icon: Calculator, title: "Calculate", body: "Start with your numbers." },
-  { index: "02", icon: LineChart, title: "Visualize", body: "See how values change and compare scenarios." },
-  { index: "03", icon: Search, title: "Understand", body: "Inspect formulas, assumptions and sources." },
-] as const;
-
-const isItems = [
-  "Financial calculation software",
-  "Educational explanations",
-  "Scenario comparison tools",
-  "Transparent assumptions",
-] as const;
-
-const isNotItems = [
-  "A bank",
-  "A lender",
-  "An investment adviser",
-  "A tax service",
-  "A substitute for professional advice",
-] as const;
+const notAdvice = ["Personal financial advice", "Investment advice", "Tax advice", "Legal or accounting advice"] as const;
 
 export default function AboutPage() {
   return (
     <TrustPage
       eyebrow="About"
-      title="Money decisions are easier when the numbers are clear."
-      description="MoneyBasis makes everyday financial calculations understandable. Start with your numbers, explore a scenario, and see what creates the result."
+      title="Clear numbers for everyday money decisions."
+      description={`${SITE_NAME} is a set of free calculators and plain-language guides. Start with your own numbers and see what changes the result.`}
       actions={
         <>
           <Link href="/calculators" className="text-[17px] font-semibold text-foreground">
@@ -66,7 +48,7 @@ export default function AboutPage() {
         </>
       }
     >
-      <TrustSection title="Why MoneyBasis exists" description="Clear tools for understanding everyday money decisions.">
+      <TrustSection title={`What ${SITE_NAME} is`}>
         <div className="principle-grid">
           {principles.map((item) => (
             <article key={item.title} className="principle-card">
@@ -77,46 +59,41 @@ export default function AboutPage() {
           ))}
         </div>
       </TrustSection>
-      <TrustSection title="Calculate, visualize, understand">
-        <ol className="about-steps">
-          {steps.map((step) => (
-            <li key={step.title} className="about-step">
-              <p className="step-index">{step.index}</p>
-              <step.icon className="mt-3 h-5 w-5" aria-hidden="true" />
-              <h3>{step.title}</h3>
-              <p>{step.body}</p>
-            </li>
-          ))}
-        </ol>
-      </TrustSection>
-      <TrustSection title="What MoneyBasis is — and isn't" description="Calculation and education, with the assumptions in view.">
-        <div className="compare-grid">
-          <div className="compare-col compare-is">
-            <h3>MoneyBasis is</h3>
-            <ul>
-              {isItems.map((item) => (
-                <li key={item}><span aria-hidden="true">✓</span>{item}</li>
-              ))}
-            </ul>
+
+      <TrustSection id="privacy" title="Privacy" description="Your calculator numbers stay on your device.">
+        <div className="privacy-split">
+          <div className="privacy-panel">
+            <h3>Stays on your device</h3>
+            <p>Calculations run in your browser. The numbers you type are never sent to a {SITE_NAME} server.</p>
+            <p>If you press Save on Budget, Net Worth or Debt Snowball, that record is kept in this browser only.</p>
           </div>
-          <div className="compare-col compare-isnt">
-            <h3>MoneyBasis isn&apos;t</h3>
-            <ul>
-              {isNotItems.map((item) => (
-                <li key={item}><span aria-hidden="true">–</span>{item}</li>
-              ))}
-            </ul>
+          <div className="privacy-panel">
+            <h3>Only if you choose</h3>
+            <p>Share links hold no numbers unless you pick <strong className="font-semibold text-foreground">Include my current inputs</strong>. Then your inputs are added to the link, and anyone with it can read them.</p>
           </div>
         </div>
-        <p className="label-note">Results reflect the inputs and assumptions you select.</p>
+        <div className="privacy-panel mt-4">
+          <h3>Analytics and cookies</h3>
+          <p>
+            We use Google Analytics 4 to count page views and see which pages are used. It never receives your calculator numbers.
+            Visitors in the EEA, UK and Switzerland, and browsers that send a Global Privacy Control signal, are measured without analytics cookies.
+            Google signals and ad personalization are off, and we set no advertising cookies. Our host keeps the standard technical logs needed to run the site.
+          </p>
+        </div>
+        <div className="mt-6">
+          <ClearSavedData />
+        </div>
       </TrustSection>
-      <TrustCta
-        title="Start with a money question."
-        primaryHref="/calculators"
-        primaryLabel="Explore calculators"
-        secondaryHref="/privacy"
-        secondaryLabel="Read our privacy approach →"
-      />
+
+      <TrustSection id="disclaimer" title="Not financial advice" description="Results are estimates based on what you enter and the assumptions shown. Real outcomes can differ.">
+        <p className="trust-prose">{SITE_NAME} is educational software. It does not give:</p>
+        <ul className="limit-list">
+          {notAdvice.map((item) => (
+            <li key={item}><span aria-hidden="true">•</span>{item}</li>
+          ))}
+        </ul>
+        <p className="trust-prose">Taxes, rates, laws and markets change. Check important numbers yourself, and talk to a qualified professional before a big decision.</p>
+      </TrustSection>
     </TrustPage>
   );
 }

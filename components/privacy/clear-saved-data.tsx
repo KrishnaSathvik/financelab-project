@@ -22,7 +22,7 @@ export function ClearSavedData() {
     <div className="clear-panel">
       <p className="clear-records">Budget · Net Worth · Debt Snowball</p>
       <p>
-        Optional on-device saves can be deleted here, by clearing this site’s data in your browser, or by using the browser’s storage settings.
+        Delete anything you saved on this device. Clearing this site’s data in your browser settings works too.
       </p>
       {phase === "cleared" ? (
         <p role="status" className="mt-4 font-semibold text-foreground">Saved data cleared</p>

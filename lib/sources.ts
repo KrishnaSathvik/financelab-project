@@ -44,19 +44,3 @@ export type SourceKey = keyof typeof financialSources;
 export function sourceLinks(...keys: SourceKey[]) {
   return keys.map(key => ({ ...financialSources[key], label: financialSources[key].title, href: financialSources[key].url }));
 }
-
-export type SourceCategory = {
-  id: string;
-  title: string;
-  description: string;
-  keys: SourceKey[];
-};
-
-export const sourceCategories: SourceCategory[] = [
-  { id: "income-taxes", title: "Income & taxes", description: "Year-specific federal tax references and payroll-tax rules.", keys: ["irs2026", "irs2025", "ssa", "medicare", "retirementTax", "cafeteria"] },
-  { id: "home-borrowing", title: "Home & borrowing", description: "Mortgage terms, amortization, insurance and debt repayment.", keys: ["mortgage", "housing", "apr", "recast", "pmi", "debt"] },
-  { id: "saving-investing", title: "Saving & investing", description: "Compounding, rates, investment costs and purchasing power.", keys: ["compound", "investment", "savings", "apy", "fees", "inflation"] },
-  { id: "budget-net-worth", title: "Budget & net worth", description: "Cash flow, assets and liabilities.", keys: ["budget", "netWorth"] },
-  { id: "retirement", title: "Retirement", description: "Planning resources and the historical research behind withdrawal rules.", keys: ["retirement", "bengen", "bengenText", "trinity", "socialSecurityPlanning"] },
-];
-

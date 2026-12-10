@@ -9,10 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/calculators",
     "/guides",
     "/how-it-works",
-    "/sources",
-    "/privacy",
     "/about",
-    "/disclaimer",
   ];
 
   return [

@@ -111,7 +111,7 @@ test("calculator charts, tooltips and icon chips theme correctly", async ({ page
 });
 
 test("trust and guide surfaces stay neutral in both themes", async ({ page }) => {
-  for (const path of ["/privacy", "/sources", "/how-it-works", "/guides/apr-vs-apy"]) {
+  for (const path of ["/about", "/how-it-works", "/guides/apr-vs-apy"]) {
     await page.goto(path);
     await setTheme(page, "light");
     expect(await canvasColor(page)).toBe(await tokenColor(page, "--bg"));
@@ -146,10 +146,8 @@ test("neutral-palette-v2 screenshot matrix", async ({ page }) => {
     { path: "/guides/apr-vs-apy", file: "guide-apr-apy", theme: "dark", width: 1440 },
     { path: "/how-it-works", file: "how-it-works", theme: "light", width: 1440 },
     { path: "/how-it-works", file: "how-it-works", theme: "dark", width: 1440 },
-    { path: "/privacy", file: "privacy", theme: "light", width: 1440 },
-    { path: "/privacy", file: "privacy", theme: "dark", width: 1440 },
-    { path: "/sources", file: "sources", theme: "light", width: 1440 },
-    { path: "/sources", file: "sources", theme: "dark", width: 1440 },
+    { path: "/about", file: "about", theme: "light", width: 1440 },
+    { path: "/about", file: "about", theme: "dark", width: 1440 },
   ];
   for (const shot of shots) {
     await page.setViewportSize({ width: shot.width, height: shot.width < 800 ? 844 : 1100 });

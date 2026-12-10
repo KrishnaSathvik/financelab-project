@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
 
-for (const route of ['/', '/calculators', '/guides', '/how-it-works', '/about', '/sources', '/privacy', '/disclaimer']) {
+for (const route of ['/', '/calculators', '/guides', '/how-it-works', '/about']) {
   test(`${route} has the shared responsive hero`, async ({ page }) => {
     await page.goto(route);
     const hero = page.locator('[data-page-hero]');
-    const textOnly = ['/about', '/sources', '/privacy', '/disclaimer'].includes(route);
+    const textOnly = route === '/about';
     await expect(hero).toHaveCount(1);
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     if (textOnly) await expect(hero.getByRole('img')).toHaveCount(0);
@@ -23,7 +23,7 @@ for (const route of ['/', '/calculators', '/guides', '/how-it-works', '/about', 
     await expect(page.locator('html')).toHaveClass(/dark/);
     if (textOnly) await expect(hero.getByRole('img')).toHaveCount(0);
     else await expect(hero.getByRole('img')).toBeVisible();
-    if (route === '/privacy') await hero.screenshot({ path: 'output/playwright/shared-hero-privacy-dark.png', style: 'header.sticky { visibility: hidden; }' });
+    if (route === '/about') await hero.screenshot({ path: 'output/playwright/shared-hero-about-dark.png', style: 'header.sticky { visibility: hidden; }' });
   });
 }
 

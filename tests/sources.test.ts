@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { financialSources, sourceCategories } from '@/lib/sources';
+import { financialSources } from '@/lib/sources';
 import { calculatorList } from '@/lib/calculators/catalog';
 import { getTaxYearData } from '@/data/tax';
 it('uses centrally registered claim-specific references for every calculator', () => {
@@ -16,9 +16,3 @@ it('uses centrally registered claim-specific references for every calculator', (
   expect(getTaxYearData(2026).sources.some(s => s.id === 'irs-additional-medicare')).toBe(true);
 });
 
-it('places every registered source in exactly one generated category', () => {
-  const listed = sourceCategories.flatMap((category) => category.keys);
-  expect(listed).toHaveLength(new Set(listed).size);
-  expect(new Set(listed)).toEqual(new Set(Object.keys(financialSources) as Array<keyof typeof financialSources>));
-  expect(sourceCategories.map((category) => category.id)).toHaveLength(new Set(sourceCategories.map((category) => category.id)).size);
-});

@@ -54,7 +54,7 @@ describe("machine-readable SEO files", () => {
     expect(txt).toContain(`# ${SITE_NAME}`);
     expect(txt).not.toContain("FinanceLab");
     expect(txt).toContain("/how-it-works");
-    expect(txt).toContain("/sources");
+    expect(txt).not.toContain("/sources");
     expect(manifest.calculators).toHaveLength(calculatorList.length);
 
     for (const calculator of calculatorList) {
@@ -71,7 +71,7 @@ describe("machine-readable SEO files", () => {
     expect(urls).toContain(SITE_URL);
     expect(urls.some((url) => url.endsWith("/calculators"))).toBe(true);
     expect(urls.some((url) => url.endsWith("/how-it-works"))).toBe(true);
-    expect(urls.some((url) => url.endsWith("/sources"))).toBe(true);
+    expect(urls.some((url) => /\/(sources|privacy|disclaimer)$/.test(url))).toBe(false);
     expect(urls.some((url) => url.endsWith("/guides"))).toBe(true);
     for (const calculator of calculatorList) {
       expect(urls.some((url) => url.endsWith(calculator.href))).toBe(true);
