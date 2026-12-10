@@ -1,5 +1,6 @@
 import { money as m, percent as pct } from "./numbers";
 import type { GuideSection } from "./types";
+import { planningPresentations } from "./presentation-planning";
 
 export type CalloutTone = "info" | "example" | "caution";
 
@@ -501,7 +502,7 @@ export const guidePresentations: Record<string, GuidePresentation> = {
           setup: ["$5,000 take-home income", "$1,500 housing", "$2,200 other expenses"],
           metrics: [
             { label: "Remaining before savings", value: "$1,300.00" },
-            { label: "Remaining-income rate", value: "26%" },
+            { label: "Share left over", value: "26%" },
             { label: "After $500 transfer", value: "$800.00" },
             { label: "Savings-transfer rate", value: "10%" },
           ],
@@ -517,7 +518,7 @@ export const guidePresentations: Record<string, GuidePresentation> = {
     exercise: {
       steps: [
         "Enter $5,000 income, $1,500 housing and $2,200 other expenses. Confirm $1,300 remaining.",
-        "Add a $500 savings category and confirm $800 remaining with a 16% remaining-income rate.",
+        "Add a $500 savings category and confirm $800 is left over each month (16% of income).",
         "Compare that with the separate 10% savings-transfer rate, then add your irregular costs on a consistent monthly basis.",
       ],
     },
@@ -745,6 +746,8 @@ export const guidePresentations: Record<string, GuidePresentation> = {
     },
   },
 };
+
+Object.assign(guidePresentations, planningPresentations);
 
 export function presentationFor(slug: string): GuidePresentation {
   const presentation = guidePresentations[slug];

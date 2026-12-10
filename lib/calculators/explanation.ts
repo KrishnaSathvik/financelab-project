@@ -33,7 +33,7 @@ export const calculationScope: Record<CalculatorSlug, { included: string[]; notM
     notModeled: ["Inflation", "Taxes", "Market volatility"],
   },
   budget: {
-    included: ["Entered monthly income and expenses", "Remaining cash flow", "Remaining-income rate"],
+    included: ["Entered monthly income and expenses", "Remaining cash flow", "Share of income left over"],
     notModeled: ["Automatic allocation of remaining cash to savings", "Timing of individual bills within the month"],
   },
   retirement: {

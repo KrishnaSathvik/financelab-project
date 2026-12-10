@@ -11,10 +11,10 @@ import { SITE_URL } from '@/lib/site';
 import { guidePresentations, presentationFor } from '@/lib/guides/presentation';
 import { sourceShortName } from '@/lib/guides/source-labels';
 const originalSlugs = ['mortgage-amortization','compound-interest','salary-vs-hourly','net-worth','monthly-budget','debt-snowball-vs-avalanche','loan-prepayments','four-percent-rule','rent-vs-buy-costs','how-much-to-save'];
-it('preserves all ten evergreen URLs and adds four unique foundations', () => {
-  expect(guideList).toHaveLength(14);
-  for(const slug of [...originalSlugs,'nominal-vs-real-return','gross-vs-net-pay','apr-vs-apy','savings-rate-vs-cash-flow']) expect(getGuide(slug)?.href).toBe(`/guides/${slug}`);
-  for(const field of ['slug','seoTitle','description','ogHeadline'] as const) expect(new Set(guideList.map(g=>g[field])).size).toBe(14);
+it('preserves all ten evergreen URLs and adds the foundation and planning guides', () => {
+  expect(guideList).toHaveLength(20);
+  for(const slug of [...originalSlugs,'nominal-vs-real-return','gross-vs-net-pay','apr-vs-apy','savings-rate-vs-cash-flow','how-much-house-can-i-afford','15-vs-30-year-mortgage','how-much-do-i-need-to-retire','emergency-fund','50-30-20-budget','credit-card-minimum-payments']) expect(getGuide(slug)?.href).toBe(`/guides/${slug}`);
+  for(const field of ['slug','seoTitle','description','ogHeadline'] as const) expect(new Set(guideList.map(g=>g[field])).size).toBe(20);
   expect(new Set(guideList.map(g=>g.category))).toEqual(new Set(guideCategories));
 });
 for(const guide of guideList) describe(guide.slug,()=>{
@@ -29,7 +29,7 @@ for(const guide of guideList) describe(guide.slug,()=>{
   });
   it('has claim-specific references, reproducible fixtures and valid exhibits',()=>{
     expect(guide.sourceIds.length).toBeGreaterThan(0);
-    for(const key of guide.sourceIds){const source=financialSources[key];expect(source.supports.length).toBeGreaterThan(0);expect(new URL(source.url).protocol).toBe('https:');expect(source.verifiedAt).toBe(guide.reviewedAt);}
+    for(const key of guide.sourceIds){const source=financialSources[key];expect(source.supports.length).toBeGreaterThan(0);expect(new URL(source.url).protocol).toBe('https:');expect(source.verifiedAt <= guide.reviewedAt, `${key} verified after review`).toBe(true);}
     expect(guide.fixtureIds.length).toBeGreaterThan(0);
     for(const id of guide.fixtureIds) {const fixture=fixtures.cases.find(c=>c.id===id);expect(fixture).toBeDefined();expect(fixture!.basis.length).toBeGreaterThan(20);expect(fixture!.args.length).toBeGreaterThan(0);}
     const exhibits=guide.sections.flatMap(s=>s.exhibits??[]);

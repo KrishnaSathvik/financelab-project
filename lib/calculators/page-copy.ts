@@ -157,7 +157,7 @@ export const calculatorPageCopy: Record<CalculatorSlug, CalculatorPageCopy> = {
   budget: {
     howToUse: [
       "Enter monthly take-home income and spending by category.",
-      "The planner totals expenses, remaining cash flow and remaining-income rate.",
+      "The planner totals expenses and shows how much is left over each month.",
       "Remaining cash flow is the amount left after entered expenses. It is not counted as savings unless you explicitly allocate it to savings.",
     ],
     resultTerms: [
@@ -174,15 +174,15 @@ export const calculatorPageCopy: Record<CalculatorSlug, CalculatorPageCopy> = {
         body: "Income minus expenses. A negative result means spending exceeds income.",
       },
       {
-        heading: "Remaining-income rate",
-        body: "Remaining cash flow divided by income.",
+        heading: "Share of income left over",
+        body: "The amount left over divided by income.",
       },
     ],
     definitions: [
       {
-        term: "Remaining-income rate",
+        term: "Share of income left over",
         definition:
-          "MoneyBasis calculates remaining-income rate as the amount of income remaining after expenses divided by total income.",
+          "The amount of income left after expenses, divided by total income.",
       },
     ],
   },

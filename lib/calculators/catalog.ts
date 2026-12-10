@@ -286,7 +286,7 @@ export const calculators: Record<CalculatorSlug, CalculatorDefinition> = {
     description: "Compare monthly income and expenses and understand your remaining cash flow.",
     subtitle: "See where your monthly money goes and how much remains after expenses.",
     intro:
-      "This planner compares monthly income and expenses, calculates remaining cash flow and shows a remaining-income rate based on the numbers you enter.",
+      "This planner compares monthly income and expenses, and shows how much is left over each month based on the numbers you enter.",
     llmsSummary: "Compare monthly income and expenses and calculate remaining cash flow.",
     title: "Monthly Budget Planner — Income & Expense Calculator | MoneyBasis",
     metaDescription:
@@ -295,9 +295,9 @@ export const calculators: Record<CalculatorSlug, CalculatorDefinition> = {
     category: "manage",
     related: ["savings-goal", "debt-snowball", "salary-hourly", "net-worth"],
     inputs: ["monthlyIncome", "expenseCategories"],
-    formula: "Remaining-income rate = (income − expenses) / income",
+    formula: "Left over each month = take-home income − expenses; share left over = left over / income",
     formulaNote:
-      "Surplus is take-home income minus the categories you enter. The remaining-income rate is remaining cash flow divided by income; it is unavailable at zero income. Remaining cash is not automatically savings.",
+      "The amount left over is take-home income minus the categories you enter. The share left over is that amount divided by income; it has no meaning at zero income. Money left over is not savings until you set it aside.",
     assumptions: [
       "Enter after-tax income. Annual bills should be converted to monthly amounts.",
       "Categories are monthly cash amounts, not annual totals.",
@@ -308,12 +308,12 @@ export const calculators: Record<CalculatorSlug, CalculatorDefinition> = {
       { question: "Does remaining income mean I have saved it?", answer: "No. Remaining income is income minus entered expenses. It becomes savings only when you set it aside." },
 
       {
-        question: "What does the remaining-income rate measure?",
+        question: "What does the share of income left over measure?",
         answer:
-          "It is remaining cash flow divided by income. It is not a savings rate: remaining cash is only savings when you explicitly set it aside.",
+          "It is the amount left over divided by income. It is not a savings rate: money left over only becomes savings when you set it aside.",
       },
     ],
-    ogDescription: "Monthly income, expenses, cash flow and remaining-income rate.",
+    ogDescription: "Monthly income, expenses and how much is left over each month.",
   },
   retirement: {
     slug: "retirement",

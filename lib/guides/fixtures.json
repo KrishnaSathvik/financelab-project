@@ -40,7 +40,36 @@
     "real.rate": 3.883495145631068,
     "real.target": 13439.16379344122,
     "apy.nominal5": 4.888948540377962,
-    "apy.effective12": 12.682503013196973
+    "apy.effective12": 12.682503013196973,
+    "afford.pi300": 1706.5836634310022,
+    "afford.total300": 2269.083663431002,
+    "afford.pi350": 1991.0142740028357,
+    "afford.total350": 2622.264274002836,
+    "afford.pi400": 2275.4448845746692,
+    "afford.total400": 2975.4448845746692,
+    "afford.cap": 2800.0,
+    "term.pay15": 2657.312278462931,
+    "term.int15": 158316.21012332753,
+    "term.int30x": 199644.32943449842,
+    "term.months30x": 196.0,
+    "retireNeed.target3.5": 1028571.4285714285,
+    "retireNeed.target4": 900000.0,
+    "retireNeed.target5": 720000.0,
+    "retireNeed.nest": 1625795.8695439133,
+    "retireNeed.need": 7281.787413568981,
+    "retireNeed.target": 2184536.2240706943,
+    "retireNeed.nestToday": 669806.3719277426,
+    "retireNeed.monthly": 5419.3195651463775,
+    "emergency.dep12": 633.3333333333334,
+    "emergency.dep24": 316.6666666666667,
+    "emergency.dep36": 477.77777777777777,
+    "card.months100": 137.0,
+    "card.interest100": 8678.06149655645,
+    "card.firstInterest": 91.66666666666667,
+    "card.months150": 52.0,
+    "card.interest150": 2798.0508846158796,
+    "card.months250": 26.0,
+    "card.interest250": 1285.7225187300364
   },
   "cases": [
     {
@@ -866,6 +895,310 @@
         "apy"
       ],
       "relationship": "Independent arithmetic compared with frozen MoneyBasis v1 engine; sources support definitions, not these hypothetical amounts."
+    },
+    {
+      "id": "afford-300",
+      "function": "calculateMortgage",
+      "args": [
+        {
+          "homePrice": 300000,
+          "downPayment": 30000,
+          "annualRatePercent": 6.5,
+          "termYears": 30,
+          "annualPropertyTax": 3600.0,
+          "annualInsurance": 1800,
+          "monthlyPmi": 112.5
+        }
+      ],
+      "expected": {
+        "monthlyPayment": 1706.5836634310022,
+        "estimatedMonthlyCost": 2269.083663431002
+      },
+      "tolerance": 0.01,
+      "basis": "Principal and interest from the discounted-payment formula, plus property tax (1.2% of price) / 12, $1,800 insurance / 12 and PMI at 0.5% of the loan per year / 12.",
+      "sources": [
+        "housing",
+        "pmi"
+      ],
+      "relationship": "Independent arithmetic compared with frozen MoneyBasis v1 engine; sources support definitions, not these hypothetical amounts."
+    },
+    {
+      "id": "afford-350",
+      "function": "calculateMortgage",
+      "args": [
+        {
+          "homePrice": 350000,
+          "downPayment": 35000,
+          "annualRatePercent": 6.5,
+          "termYears": 30,
+          "annualPropertyTax": 4200.0,
+          "annualInsurance": 1800,
+          "monthlyPmi": 131.25
+        }
+      ],
+      "expected": {
+        "monthlyPayment": 1991.0142740028357,
+        "estimatedMonthlyCost": 2622.264274002836
+      },
+      "tolerance": 0.01,
+      "basis": "Principal and interest from the discounted-payment formula, plus property tax (1.2% of price) / 12, $1,800 insurance / 12 and PMI at 0.5% of the loan per year / 12.",
+      "sources": [
+        "housing",
+        "pmi"
+      ],
+      "relationship": "Independent arithmetic compared with frozen MoneyBasis v1 engine; sources support definitions, not these hypothetical amounts."
+    },
+    {
+      "id": "afford-400",
+      "function": "calculateMortgage",
+      "args": [
+        {
+          "homePrice": 400000,
+          "downPayment": 40000,
+          "annualRatePercent": 6.5,
+          "termYears": 30,
+          "annualPropertyTax": 4800.0,
+          "annualInsurance": 1800,
+          "monthlyPmi": 150.0
+        }
+      ],
+      "expected": {
+        "monthlyPayment": 2275.4448845746692,
+        "estimatedMonthlyCost": 2975.4448845746692
+      },
+      "tolerance": 0.01,
+      "basis": "Principal and interest from the discounted-payment formula, plus property tax (1.2% of price) / 12, $1,800 insurance / 12 and PMI at 0.5% of the loan per year / 12.",
+      "sources": [
+        "housing",
+        "pmi"
+      ],
+      "relationship": "Independent arithmetic compared with frozen MoneyBasis v1 engine; sources support definitions, not these hypothetical amounts."
+    },
+    {
+      "id": "term-15",
+      "function": "calculateMortgage",
+      "args": [
+        {
+          "homePrice": 400000,
+          "downPayment": 80000,
+          "annualRatePercent": 5.75,
+          "termYears": 15
+        }
+      ],
+      "expected": {
+        "monthlyPayment": 2657.312278462931,
+        "totalInterest": 158316.21012332753,
+        "months.last.balance": 0
+      },
+      "tolerance": 0.01,
+      "basis": "Discounted-payment formula at 5.75% / 12 over 180 months; interest summed from the monthly ledger.",
+      "sources": [
+        "mortgage"
+      ],
+      "relationship": "Independent arithmetic compared with frozen MoneyBasis v1 engine; sources support definitions, not these hypothetical amounts."
+    },
+    {
+      "id": "term-30-extra",
+      "function": "simulateLoan",
+      "args": [
+        320000,
+        6.5,
+        2657.312278462931
+      ],
+      "expected": {
+        "months": 196,
+        "interest": 199644.32943449842
+      },
+      "tolerance": 0.01,
+      "basis": "30-year loan at 6.5% paid with the 15-year payment amount; final payment capped at the amount due.",
+      "sources": [
+        "mortgage",
+        "recast"
+      ],
+      "relationship": "Independent arithmetic compared with frozen MoneyBasis v1 engine; sources support definitions, not these hypothetical amounts."
+    },
+    {
+      "id": "retire-need",
+      "function": "calculateRetirement",
+      "args": [
+        {
+          "currentAge": 35,
+          "retirementAge": 65,
+          "currentSavings": 50000,
+          "monthlyContribution": 1000,
+          "annualReturnPercent": 7,
+          "monthlyNeed": 3000,
+          "inflationPercent": 3,
+          "withdrawalRatePercent": 4,
+          "lifeExpectancy": 90
+        }
+      ],
+      "expected": {
+        "nestEgg": 1625795.8695439133,
+        "monthlyNeedAtRetirement": 7281.787413568981,
+        "safeMonthlyWithdrawal": 5419.3195651463775,
+        "exceedsTarget": false
+      },
+      "tolerance": 0.01,
+      "basis": "360 end-month deposits at 7% / 12 on $50,000; $3,000 today grown 3% a year for 30 years; 4% of the projected balance / 12.",
+      "sources": [
+        "retirement",
+        "socialSecurityPlanning"
+      ],
+      "relationship": "Independent arithmetic compared with frozen MoneyBasis v1 engine; sources support definitions, not these hypothetical amounts."
+    },
+    {
+      "id": "emergency-9600-1",
+      "function": "calculateSavingsGoal",
+      "args": [
+        {
+          "goalAmount": 9600,
+          "alreadySaved": 2000,
+          "annualReturnPercent": 0,
+          "years": 1
+        }
+      ],
+      "expected": {
+        "monthlyRequired": 633.3333333333334
+      },
+      "tolerance": 0.01,
+      "basis": "(9600 \u2212 2000) / 12 months; no interest assumed.",
+      "sources": [
+        "savings"
+      ],
+      "relationship": "Independent arithmetic compared with frozen MoneyBasis v1 engine; sources support definitions, not these hypothetical amounts."
+    },
+    {
+      "id": "emergency-9600-2",
+      "function": "calculateSavingsGoal",
+      "args": [
+        {
+          "goalAmount": 9600,
+          "alreadySaved": 2000,
+          "annualReturnPercent": 0,
+          "years": 2
+        }
+      ],
+      "expected": {
+        "monthlyRequired": 316.6666666666667
+      },
+      "tolerance": 0.01,
+      "basis": "(9600 \u2212 2000) / 24 months; no interest assumed.",
+      "sources": [
+        "savings"
+      ],
+      "relationship": "Independent arithmetic compared with frozen MoneyBasis v1 engine; sources support definitions, not these hypothetical amounts."
+    },
+    {
+      "id": "emergency-19200-3",
+      "function": "calculateSavingsGoal",
+      "args": [
+        {
+          "goalAmount": 19200,
+          "alreadySaved": 2000,
+          "annualReturnPercent": 0,
+          "years": 3
+        }
+      ],
+      "expected": {
+        "monthlyRequired": 477.77777777777777
+      },
+      "tolerance": 0.01,
+      "basis": "(19200 \u2212 2000) / 36 months; no interest assumed.",
+      "sources": [
+        "savings"
+      ],
+      "relationship": "Independent arithmetic compared with frozen MoneyBasis v1 engine; sources support definitions, not these hypothetical amounts."
+    },
+    {
+      "id": "budget-503020",
+      "function": "calculateBudget",
+      "args": [
+        {
+          "monthlyIncome": 5000,
+          "categories": [
+            {
+              "name": "Needs",
+              "amount": 2900
+            },
+            {
+              "name": "Wants",
+              "amount": 1350
+            },
+            {
+              "name": "Savings and extra debt payments",
+              "amount": 750
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "expenses": 5000,
+        "surplus": 0
+      },
+      "tolerance": 0.01,
+      "basis": "2900 + 1350 + 750 = 5000; every dollar assigned.",
+      "sources": [
+        "budget"
+      ],
+      "relationship": "Independent arithmetic compared with frozen MoneyBasis v1 engine; sources support definitions, not these hypothetical amounts."
+    },
+    {
+      "id": "card-100",
+      "function": "simulateLoan",
+      "args": [
+        5000,
+        22,
+        100
+      ],
+      "expected": {
+        "months": 137,
+        "interest": 8678.06149655645
+      },
+      "tolerance": 0.01,
+      "basis": "Monthly interest = balance \u00d7 22% / 12; fixed payment; final payment capped.",
+      "sources": [
+        "debt"
+      ],
+      "relationship": "Independent arithmetic compared with frozen MoneyBasis v1 engine; sources support definitions, not these hypothetical amounts."
+    },
+    {
+      "id": "card-150",
+      "function": "simulateLoan",
+      "args": [
+        5000,
+        22,
+        150
+      ],
+      "expected": {
+        "months": 52,
+        "interest": 2798.0508846158796
+      },
+      "tolerance": 0.01,
+      "basis": "Monthly interest = balance \u00d7 22% / 12; fixed payment; final payment capped.",
+      "sources": [
+        "debt"
+      ],
+      "relationship": "Independent arithmetic compared with frozen MoneyBasis v1 engine; sources support definitions, not these hypothetical amounts."
+    },
+    {
+      "id": "card-250",
+      "function": "simulateLoan",
+      "args": [
+        5000,
+        22,
+        250
+      ],
+      "expected": {
+        "months": 26,
+        "interest": 1285.7225187300364
+      },
+      "tolerance": 0.01,
+      "basis": "Monthly interest = balance \u00d7 22% / 12; fixed payment; final payment capped.",
+      "sources": [
+        "debt"
+      ],
+      "relationship": "Independent arithmetic compared with frozen MoneyBasis v1 engine; sources support definitions, not these hypothetical amounts."
     }
   ],
   "exhibits": {
@@ -1360,7 +1693,7 @@
         "money",
         "percent"
       ],
-      "note": "The last two rows are separate illustrative compensation scenarios. An $800 remainder on $5,000 is a 16% remaining-income rate, not part of these savings numerators.",
+      "note": "The last two rows are separate illustrative compensation scenarios. An $800 remainder on $5,000 is 16% of income left over, not part of these savings numerators.",
       "kind": "bars",
       "series": [
         3
@@ -2384,6 +2717,692 @@
             "years": 1,
             "compoundingFrequency": "monthly"
           }
+        ]
+      ],
+      "basis": "Independent Decimal reference arithmetic in the linked cases; selected rows and components retain full precision.",
+      "relationship": "MoneyBasis educational arithmetic, not source-provided market observations. Compare linked cases with the frozen calculator; renderer and prose consume these same fixtures."
+    },
+    "afford": {
+      "title": "Full monthly cost at three home prices",
+      "columns": [
+        "Home price",
+        "Principal & interest",
+        "Tax & insurance",
+        "PMI",
+        "Total monthly cost"
+      ],
+      "rows": [
+        [
+          "$300k home",
+          1706.5836634310022,
+          450.0,
+          112.5,
+          2269.083663431002
+        ],
+        [
+          "$350k home",
+          1991.0142740028357,
+          500.0,
+          131.25,
+          2622.264274002836
+        ],
+        [
+          "$400k home",
+          2275.4448845746692,
+          550.0,
+          150.0,
+          2975.4448845746692
+        ]
+      ],
+      "formats": [
+        "text",
+        "money",
+        "money",
+        "money",
+        "money"
+      ],
+      "note": "10% down; 6.5% fixed for 30 years; property tax 1.2% of price a year; $1,800 a year insurance; PMI assumed at 0.5% of the loan a year. Excludes HOA dues, repairs and utilities.",
+      "kind": "bars",
+      "series": [
+        4
+      ],
+      "caseIds": [
+        "afford-300",
+        "afford-350",
+        "afford-400"
+      ],
+      "inputs": [
+        [
+          {
+            "homePrice": 300000,
+            "downPayment": 30000,
+            "annualRatePercent": 6.5,
+            "termYears": 30,
+            "annualPropertyTax": 3600.0,
+            "annualInsurance": 1800,
+            "monthlyPmi": 112.5
+          }
+        ],
+        [
+          {
+            "homePrice": 350000,
+            "downPayment": 35000,
+            "annualRatePercent": 6.5,
+            "termYears": 30,
+            "annualPropertyTax": 4200.0,
+            "annualInsurance": 1800,
+            "monthlyPmi": 131.25
+          }
+        ],
+        [
+          {
+            "homePrice": 400000,
+            "downPayment": 40000,
+            "annualRatePercent": 6.5,
+            "termYears": 30,
+            "annualPropertyTax": 4800.0,
+            "annualInsurance": 1800,
+            "monthlyPmi": 150.0
+          }
+        ]
+      ],
+      "basis": "Independent Decimal reference arithmetic in the linked cases; selected rows and components retain full precision.",
+      "relationship": "MoneyBasis educational arithmetic, not source-provided market observations. Compare linked cases with the frozen calculator; renderer and prose consume these same fixtures."
+    },
+    "term": {
+      "title": "Same loan, three ways to repay it",
+      "columns": [
+        "Option",
+        "Monthly payment",
+        "Months to pay off",
+        "Total interest"
+      ],
+      "rows": [
+        [
+          "30-year at 6.5%",
+          2022.617675177484,
+          360,
+          408142.3630638942
+        ],
+        [
+          "15-year at 5.75%",
+          2657.312278462931,
+          180,
+          158316.21012332753
+        ],
+        [
+          "30-year at 6.5%, paying the 15-year amount",
+          2657.312278462931,
+          196,
+          199644.32943449842
+        ]
+      ],
+      "formats": [
+        "text",
+        "money",
+        "number",
+        "money"
+      ],
+      "note": "$320,000 loan. Rates are example assumptions; 15-year loans are often priced lower than 30-year loans, but quotes vary. Principal and interest only.",
+      "kind": "bars",
+      "series": [
+        3
+      ],
+      "caseIds": [
+        "mortgage",
+        "term-15",
+        "term-30-extra"
+      ],
+      "inputs": [
+        [
+          {
+            "homePrice": 400000,
+            "downPayment": 80000,
+            "annualRatePercent": 6.5,
+            "termYears": 30
+          }
+        ],
+        [
+          {
+            "homePrice": 400000,
+            "downPayment": 80000,
+            "annualRatePercent": 5.75,
+            "termYears": 15
+          }
+        ],
+        [
+          320000,
+          6.5,
+          2657.312278462931
+        ]
+      ],
+      "basis": "Independent Decimal reference arithmetic in the linked cases; selected rows and components retain full precision.",
+      "relationship": "MoneyBasis educational arithmetic, not source-provided market observations. Compare linked cases with the frozen calculator; renderer and prose consume these same fixtures."
+    },
+    "term-balance": {
+      "title": "Loan balance over time",
+      "columns": [
+        "Year",
+        "15-year loan",
+        "30-year loan"
+      ],
+      "rows": [
+        [
+          0,
+          320000.0,
+          320000.0
+        ],
+        [
+          5,
+          242081.73081536294,
+          299555.1278130049
+        ],
+        [
+          10,
+          138280.91432007187,
+          271283.60436164454
+        ],
+        [
+          15,
+          0,
+          232189.25195139894
+        ],
+        [
+          20,
+          0,
+          178128.90415988516
+        ],
+        [
+          25,
+          0,
+          103373.31868116237
+        ],
+        [
+          30,
+          0,
+          0
+        ]
+      ],
+      "formats": [
+        "number",
+        "money",
+        "money"
+      ],
+      "note": "Year-end balances on a $320,000 loan: 15 years at 5.75% versus 30 years at 6.5%.",
+      "kind": "line",
+      "series": [
+        1,
+        2
+      ],
+      "caseIds": [
+        "mortgage",
+        "term-15"
+      ],
+      "inputs": [
+        [
+          {
+            "homePrice": 400000,
+            "downPayment": 80000,
+            "annualRatePercent": 6.5,
+            "termYears": 30
+          }
+        ],
+        [
+          {
+            "homePrice": 400000,
+            "downPayment": 80000,
+            "annualRatePercent": 5.75,
+            "termYears": 15
+          }
+        ]
+      ],
+      "basis": "Independent Decimal reference arithmetic in the linked cases; selected rows and components retain full precision.",
+      "relationship": "MoneyBasis educational arithmetic, not source-provided market observations. Compare linked cases with the frozen calculator; renderer and prose consume these same fixtures."
+    },
+    "retire-target": {
+      "title": "Savings target for $3,000 a month",
+      "columns": [
+        "Initial withdrawal rate (%)",
+        "Savings target (today\u2019s dollars)"
+      ],
+      "rows": [
+        [
+          3.5,
+          1028571.4285714285
+        ],
+        [
+          4.0,
+          900000.0
+        ],
+        [
+          5.0,
+          720000.0
+        ]
+      ],
+      "formats": [
+        "percent",
+        "money"
+      ],
+      "note": "Gap of $3,000 a month ($36,000 a year) after an assumed $2,000 a month from Social Security. Target = annual gap \u00f7 rate. A planning shortcut, not a guarantee.",
+      "kind": "bars",
+      "series": [
+        1
+      ],
+      "caseIds": [],
+      "inputs": {
+        "monthlySpendingToday": 5000,
+        "socialSecurityToday": 2000,
+        "initialRatesPercent": [
+          3.5,
+          4,
+          5
+        ]
+      },
+      "basis": "Target = (5000 \u2212 2000) \u00d7 12 \u00f7 initial rate.",
+      "relationship": "MoneyBasis educational arithmetic, not source-provided market observations. Standalone policy illustration; not simulated by a calculator."
+    },
+    "retire-gap": {
+      "title": "Projected savings against the target",
+      "columns": [
+        "Measure",
+        "Future dollars at 65",
+        "In today\u2019s dollars"
+      ],
+      "rows": [
+        [
+          "Projected savings",
+          1625795.8695439133,
+          669806.3719277426
+        ],
+        [
+          "Target at 4%",
+          2184536.2240706943,
+          900000.0
+        ]
+      ],
+      "formats": [
+        "text",
+        "money",
+        "money"
+      ],
+      "note": "Age 35 to 65; $50,000 saved; $1,000 a month; 7% a year compounded monthly; 3% inflation. Hypothetical, not a forecast.",
+      "kind": "bars",
+      "series": [
+        2
+      ],
+      "caseIds": [
+        "retire-need"
+      ],
+      "inputs": [
+        [
+          {
+            "currentAge": 35,
+            "retirementAge": 65,
+            "currentSavings": 50000,
+            "monthlyContribution": 1000,
+            "annualReturnPercent": 7,
+            "monthlyNeed": 3000,
+            "inflationPercent": 3,
+            "withdrawalRatePercent": 4,
+            "lifeExpectancy": 90
+          }
+        ]
+      ],
+      "basis": "Independent Decimal reference arithmetic in the linked cases; selected rows and components retain full precision.",
+      "relationship": "MoneyBasis educational arithmetic, not source-provided market observations. Compare linked cases with the frozen calculator; renderer and prose consume these same fixtures."
+    },
+    "emergency-essentials": {
+      "title": "Essential monthly spending",
+      "columns": [
+        "Expense",
+        "Monthly amount"
+      ],
+      "rows": [
+        [
+          "Housing",
+          1500
+        ],
+        [
+          "Food",
+          600
+        ],
+        [
+          "Transportation",
+          400
+        ],
+        [
+          "Utilities",
+          300
+        ],
+        [
+          "Insurance",
+          250
+        ],
+        [
+          "Minimum debt payments",
+          150
+        ]
+      ],
+      "formats": [
+        "text",
+        "money"
+      ],
+      "note": "Only the bills you would still pay after a job loss. Total: $3,200 a month.",
+      "kind": "bars",
+      "series": [
+        1
+      ],
+      "caseIds": [],
+      "inputs": {
+        "essentials": {
+          "Housing": 1500,
+          "Food": 600,
+          "Transportation": 400,
+          "Utilities": 300,
+          "Insurance": 250,
+          "Minimum debt payments": 150
+        }
+      },
+      "basis": "Sum of entered essential monthly expenses = 3200; three and six months = 9600 and 19200.",
+      "relationship": "MoneyBasis educational arithmetic, not source-provided market observations. Standalone policy illustration; not simulated by a calculator."
+    },
+    "emergency-plan": {
+      "title": "Monthly deposit to reach the target",
+      "columns": [
+        "Plan",
+        "Target",
+        "Months",
+        "Monthly deposit"
+      ],
+      "rows": [
+        [
+          "$9,600 in 12 months",
+          9600,
+          12,
+          633.3333333333334
+        ],
+        [
+          "$9,600 in 24 months",
+          9600,
+          24,
+          316.6666666666667
+        ],
+        [
+          "$19,200 in 36 months",
+          19200,
+          36,
+          477.77777777777777
+        ]
+      ],
+      "formats": [
+        "text",
+        "money",
+        "number",
+        "money"
+      ],
+      "note": "$2,000 already saved. No interest assumed, so the numbers are a cautious floor.",
+      "kind": "table",
+      "series": [],
+      "caseIds": [
+        "emergency-9600-1",
+        "emergency-9600-2",
+        "emergency-19200-3"
+      ],
+      "inputs": [
+        [
+          {
+            "goalAmount": 9600,
+            "alreadySaved": 2000,
+            "annualReturnPercent": 0,
+            "years": 1
+          }
+        ],
+        [
+          {
+            "goalAmount": 9600,
+            "alreadySaved": 2000,
+            "annualReturnPercent": 0,
+            "years": 2
+          }
+        ],
+        [
+          {
+            "goalAmount": 19200,
+            "alreadySaved": 2000,
+            "annualReturnPercent": 0,
+            "years": 3
+          }
+        ]
+      ],
+      "basis": "Independent Decimal reference arithmetic in the linked cases; selected rows and components retain full precision.",
+      "relationship": "MoneyBasis educational arithmetic, not source-provided market observations. Compare linked cases with the frozen calculator; renderer and prose consume these same fixtures."
+    },
+    "rule-503020": {
+      "title": "The 50/30/20 split on $5,000 take-home",
+      "columns": [
+        "Bucket",
+        "Share (%)",
+        "Amount"
+      ],
+      "rows": [
+        [
+          "Needs",
+          50,
+          2500
+        ],
+        [
+          "Wants",
+          30,
+          1500
+        ],
+        [
+          "Savings and extra debt payments",
+          20,
+          1000
+        ]
+      ],
+      "formats": [
+        "text",
+        "percent",
+        "money"
+      ],
+      "note": "Monthly take-home pay of $5,000. The split is a rule of thumb, not an official standard.",
+      "kind": "bars",
+      "series": [
+        2
+      ],
+      "caseIds": [],
+      "inputs": {
+        "takeHome": 5000,
+        "split": [
+          50,
+          30,
+          20
+        ]
+      },
+      "basis": "Take-home \u00d7 50%, 30% and 20%.",
+      "relationship": "MoneyBasis educational arithmetic, not source-provided market observations. Standalone policy illustration; not simulated by a calculator."
+    },
+    "rule-plan": {
+      "title": "A real plan next to the guideline",
+      "columns": [
+        "Bucket",
+        "50/30/20 guide",
+        "This plan",
+        "Difference"
+      ],
+      "rows": [
+        [
+          "Needs",
+          2500,
+          2900,
+          400
+        ],
+        [
+          "Wants",
+          1500,
+          1350,
+          -150
+        ],
+        [
+          "Savings and extra debt payments",
+          1000,
+          750,
+          -250
+        ]
+      ],
+      "formats": [
+        "text",
+        "money",
+        "money",
+        "money"
+      ],
+      "note": "Same $5,000 take-home. Needs run $400 over the guide, so wants and savings are smaller.",
+      "kind": "bars",
+      "series": [
+        2
+      ],
+      "caseIds": [
+        "budget-503020"
+      ],
+      "inputs": [
+        [
+          {
+            "monthlyIncome": 5000,
+            "categories": [
+              {
+                "name": "Needs",
+                "amount": 2900
+              },
+              {
+                "name": "Wants",
+                "amount": 1350
+              },
+              {
+                "name": "Savings and extra debt payments",
+                "amount": 750
+              }
+            ]
+          }
+        ]
+      ],
+      "basis": "Independent Decimal reference arithmetic in the linked cases; selected rows and components retain full precision.",
+      "relationship": "MoneyBasis educational arithmetic, not source-provided market observations. Compare linked cases with the frozen calculator; renderer and prose consume these same fixtures."
+    },
+    "card-ledger": {
+      "title": "Where the first $100 payments go",
+      "columns": [
+        "Month",
+        "Payment",
+        "Interest",
+        "Principal",
+        "Balance"
+      ],
+      "rows": [
+        [
+          1,
+          100.0,
+          91.66666666666667,
+          8.333333333333334,
+          4991.666666666667
+        ],
+        [
+          2,
+          100.0,
+          91.51388888888889,
+          8.48611111111111,
+          4983.180555555556
+        ],
+        [
+          3,
+          100.0,
+          91.35831018518519,
+          8.641689814814814,
+          4974.538865740741
+        ]
+      ],
+      "formats": [
+        "number",
+        "money",
+        "money",
+        "money",
+        "money"
+      ],
+      "note": "$5,000 at 22% APR, interest charged monthly. Most of each early payment covers interest.",
+      "kind": "table",
+      "series": [],
+      "caseIds": [
+        "card-100"
+      ],
+      "inputs": [
+        [
+          5000,
+          22,
+          100
+        ]
+      ],
+      "basis": "Independent Decimal reference arithmetic in the linked cases; selected rows and components retain full precision.",
+      "relationship": "MoneyBasis educational arithmetic, not source-provided market observations. Compare linked cases with the frozen calculator; renderer and prose consume these same fixtures."
+    },
+    "card": {
+      "title": "Fixed payments on a $5,000 card balance",
+      "columns": [
+        "Monthly payment",
+        "Months to pay off",
+        "Total interest",
+        "Total paid"
+      ],
+      "rows": [
+        [
+          100,
+          137,
+          8678.06149655645,
+          13678.06149655645
+        ],
+        [
+          150,
+          52,
+          2798.0508846158796,
+          7798.05088461588
+        ],
+        [
+          250,
+          26,
+          1285.7225187300364,
+          6285.722518730036
+        ]
+      ],
+      "formats": [
+        "money",
+        "number",
+        "money",
+        "money"
+      ],
+      "note": "22% APR, monthly interest, no new purchases or fees. A real minimum usually shrinks as the balance falls, which stretches payoff even further.",
+      "kind": "bars",
+      "series": [
+        2
+      ],
+      "caseIds": [
+        "card-100",
+        "card-150",
+        "card-250"
+      ],
+      "inputs": [
+        [
+          5000,
+          22,
+          100
+        ],
+        [
+          5000,
+          22,
+          150
+        ],
+        [
+          5000,
+          22,
+          250
         ]
       ],
       "basis": "Independent Decimal reference arithmetic in the linked cases; selected rows and components retain full precision.",

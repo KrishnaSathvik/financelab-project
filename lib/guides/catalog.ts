@@ -4,10 +4,11 @@ import { incomeGuides } from './content/income';
 import { debtGuides } from './content/debt';
 import { netWorthGuide } from './content/net-worth';
 import { retirementGuide } from './content/retirement';
+import { planningGuides } from './content/planning';
 import type { GuideDefinition } from './types';
 export type { GuideDefinition } from './types';
 export { guideCategories } from './types';
-const content = [...homeGuides, ...growthGuides, ...incomeGuides, ...debtGuides, netWorthGuide, retirementGuide];
+const content = [...homeGuides, ...growthGuides, ...incomeGuides, ...debtGuides, netWorthGuide, retirementGuide, ...planningGuides];
 export const guides: GuideDefinition[] = content.map(guide => ({
   ...guide,
   href: `/guides/${guide.slug}`,

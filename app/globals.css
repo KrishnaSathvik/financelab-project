@@ -546,14 +546,7 @@ h1, h2, h3 {
 }
 .tools-grid > * { min-width: 0; }
 .directory-tool-card,
-.directory-guide-card {
-  display: grid;
-  align-items: center;
-  gap: 24px;
-  min-width: 0;
-}
-.directory-tool-card > *,
-.directory-guide-card > * { min-width: 0; }
+.directory-tool-card > * { min-width: 0; }
 @media (min-width: 640px) {
   .trust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -564,10 +557,6 @@ h1, h2, h3 {
   }
   .tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .directory-tool-card,
-  .directory-guide-card {
-    grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
-    gap: 40px;
-  }
 }
 @media (min-width: 1024px) {
   .trust-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }

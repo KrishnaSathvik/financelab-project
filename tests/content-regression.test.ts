@@ -58,7 +58,7 @@ describe('reviewed consumer content', () => {
     expect(calculators['savings-goal'].formula).toContain('Current savings × (1 + r)^n');
     expect(calculators['savings-goal'].formula).toContain('at r = 0, use n');
     expect(calculators['debt-snowball'].formula).toContain('Required minimum payments are reserved');
-    expect(calculators.budget.formula).toContain('Remaining-income rate');
+    expect(calculators.budget.formula).toContain('Left over each month');
     expect(calculators['net-worth'].formula).toBe('Net worth = Assets − Liabilities');
   });
 });

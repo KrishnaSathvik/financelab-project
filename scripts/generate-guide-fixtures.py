@@ -62,11 +62,11 @@ exhibit('gross','Where the annual gross pay goes — 2026',['Allocation','Amount
 exhibit('pay-periods','One gross salary, different pay periods',['Period','Gross amount'],[['Annual',62400],['Monthly average',5200],['Biweekly (26)',2400],['Semimonthly (24)',2600],['Paid week (52)',1200],['Hour (40 hours × 52 weeks)',30]],['text','money'],'$62,400 gross; 40 hours per paid week; 52 paid weeks. Semimonthly is a manual comparison, not a calculator output.')
 # Balance sheet and monthly cash flow: exact integer arithmetic.
 case('net-worth','calculateNetWorth',[dict(assets=357000,debts=240000,monthlySavings=0,monthlyDebtPaydown=0,assetReturnPercent=0,debtInterestPercent=0,years=1)],dict(current=117000,**{'series.last.netWorth':117000}),'12000 cash + 45000 investments + 300000 full property value − 240000 mortgage. Projection frozen at zero changes.',['netWorth'])
-exhibit('net-worth','A dated balance sheet',['Measure','Amount'],[['Assets',357000],['Liabilities',240000],['Net worth',117000]],['text','money'],'Illustrative valuation date: September 18, 2026. Assets: cash $12,000, investments $45,000, full property value $300,000. Mortgage: $240,000.','bars',[1])
+exhibit('net-worth','A dated balance sheet',['Measure','Amount'],[['Assets',357000],['Liabilities',240000],['Net worth',117000]],['text','money'],'Assets: cash $12,000, investments $45,000, full property value $300,000. Mortgage: $240,000.','bars',[1])
 for transfer in [0,500]:
     case('budget-'+str(transfer),'calculateBudget',[dict(monthlyIncome=5000,categories=[dict(name='Housing',amount=1500),dict(name='Other expenses',amount=2200),dict(name='Savings transfer',amount=transfer)])],dict(expenses=3700+transfer,surplus=1300-transfer,remainingIncomeRate=(1300-transfer)/50),'Income minus all entered outflows, including explicit savings transfers; divide remainder by take-home income.',['budget'])
 exhibit('budget','Assigning the same monthly income',['Allocation','Before savings transfer','After savings transfer'],[['Expenses',3700,3700],['Savings transfer',0,500],['Unassigned cash',1300,800],['Income reconciled',5000,5000]],['text','money','money'],'All amounts monthly. $500 moved to savings reduces unassigned cash; it does not create a second $500 of remaining cash.','allocation',[2])
-exhibit('savings-rate','Several definitions, explicit denominators',['Scenario','Savings numerator','Income denominator','Rate (%)'],[['Unassigned cash only (not savings)',0,5000,0],['$500 transfer / take-home',500,5000,10],['$400 payroll + $500 after-tax / gross',900,8000,D(900)/8000*100],['Plus $200 employer / gross plus employer',1100,8200,D(1100)/8200*100]],['text','money','money','percent'],'The last two rows are separate illustrative compensation scenarios. An $800 remainder on $5,000 is a 16% remaining-income rate, not part of these savings numerators.','bars',[3])
+exhibit('savings-rate','Several definitions, explicit denominators',['Scenario','Savings numerator','Income denominator','Rate (%)'],[['Unassigned cash only (not savings)',0,5000,0],['$500 transfer / take-home',500,5000,10],['$400 payroll + $500 after-tax / gross',900,8000,D(900)/8000*100],['Plus $200 employer / gross plus employer',1100,8200,D(1100)/8200*100]],['text','money','money','percent'],'The last two rows are separate illustrative compensation scenarios. An $800 remainder on $5,000 is 16% of income left over, not part of these savings numerators.','bars',[3])
 # Debt: reserve all minimums, then distribute extra in original priority; Decimal ledger.
 debts=[dict(id='card',name='Credit card',balance=4200,rate=19.9,minimumPayment=120),dict(id='personal',name='Personal loan',balance=3500,rate=12,minimumPayment=110),dict(id='car',name='Car loan',balance=11000,rate=6.5,minimumPayment=265)]
 debt_rows=[]
@@ -140,6 +140,64 @@ val('apy.nominal5',nominal5);val('apy.effective12',effective12)
 case('apy-annual','calculateInvestment',[dict(startingAmount=10000,monthlyContribution=0,annualReturnPercent=5,years=1,compoundingFrequency='annually')],dict(finalValue=10500),'5% effective annual yield represented using annual frequency.',['apy'])
 case('apy-monthly-equivalent','calculateInvestment',[dict(startingAmount=10000,monthlyContribution=0,annualReturnPercent=nominal5,years=1,compoundingFrequency='monthly')],dict(finalValue=10500),'Nominal annual equivalent = 12 × ((1.05)^(1/12) − 1); percent input × 100.',['apy'])
 exhibit('apy','Rates expressed on a comparable annual basis',['Description','Nominal annual rate (%)','Compounds/year','Effective annual yield (%)'],[['12% nominal, monthly',12,12,effective12],['5% APY, monthly equivalent',nominal5,12,5],['5% nominal, annual',5,1,5]],['text','percent','number','percent'],'Fixed rates, interest retained, no fees or withdrawals. Yield conversion is arithmetic; it does not turn uncertain investment returns into a deposit promise.','bars',[3])
+
+# ---- Added guides (December 2026). Same independent Decimal approach. ----
+def loan_sim(balance, percent, payment):
+    bal=D(balance);r=D(str(percent))/1200;n=0;interest=D(0);ledger=[]
+    while bal>D('1e-30') and n<1200:
+        n+=1;inc=bal*r;paid=min(D(payment),bal+inc);bal=bal+inc-paid;interest+=inc;ledger.append([n,paid,inc,paid-inc,bal])
+    return n,interest,ledger
+# Affordability: full monthly housing cost at three prices, 10% down.
+afford_rows=[]
+for price in [300000,350000,400000]:
+    down=price//10;loan=price-down;pi=pv_payment(loan,'6.5',360)
+    tax=D(price)*D('0.012');ins=D(1800);pmi=D(loan)*D('0.005')/12
+    total=pi+tax/12+ins/12+pmi
+    afford_rows.append([f'${price//1000}k home',pi,tax/12+ins/12,pmi,total])
+    val(f'afford.pi{price//1000}',pi);val(f'afford.total{price//1000}',total)
+    case(f'afford-{price//1000}','calculateMortgage',[dict(homePrice=price,downPayment=down,annualRatePercent=6.5,termYears=30,annualPropertyTax=float(tax),annualInsurance=1800,monthlyPmi=float(pmi))],dict(monthlyPayment=pi,estimatedMonthlyCost=total),'Principal and interest from the discounted-payment formula, plus property tax (1.2% of price) / 12, $1,800 insurance / 12 and PMI at 0.5% of the loan per year / 12.',['housing','pmi'])
+exhibit('afford','Full monthly cost at three home prices',['Home price','Principal & interest','Tax & insurance','PMI','Total monthly cost'],afford_rows,['text','money','money','money','money'],'10% down; 6.5% fixed for 30 years; property tax 1.2% of price a year; $1,800 a year insurance; PMI assumed at 0.5% of the loan a year. Excludes HOA dues, repairs and utilities.','bars',[4])
+val('afford.cap',2800)
+# 15 vs 30 years on the same $320,000 loan.
+pay15=pv_payment(320000,'5.75',180);_,int15,_=loan_sim(320000,'5.75',pay15)
+n30x,int30x,_=loan_sim(320000,'6.5',pay15)
+val('term.pay15',pay15);val('term.int15',int15);val('term.int30x',int30x);val('term.months30x',n30x)
+case('term-15','calculateMortgage',[dict(homePrice=400000,downPayment=80000,annualRatePercent=5.75,termYears=15)],dict(monthlyPayment=pay15,totalInterest=int15,**{'months.last.balance':0}),'Discounted-payment formula at 5.75% / 12 over 180 months; interest summed from the monthly ledger.',['mortgage'])
+case('term-30-extra','simulateLoan',[320000,6.5,float(pay15)],dict(months=n30x,interest=int30x),'30-year loan at 6.5% paid with the 15-year payment amount; final payment capped at the amount due.',['mortgage','recast'])
+exhibit('term','Same loan, three ways to repay it',['Option','Monthly payment','Months to pay off','Total interest'],[['30-year at 6.5%',values['mortgage.payment'],360,values['mortgage.totalInterest']],['15-year at 5.75%',pay15,180,int15],['30-year at 6.5%, paying the 15-year amount',pay15,n30x,int30x]],['text','money','number','money'],'$320,000 loan. Rates are example assumptions; 15-year loans are often priced lower than 30-year loans, but quotes vary. Principal and interest only.','bars',[3])
+def bal_after(principal,percent,payment,months):
+    r=D(str(percent))/1200;return max(D(0),D(principal)*(1+r)**months-D(payment)*sum((1+r)**k for k in range(months)))
+exhibit('term-balance','Loan balance over time',['Year','15-year loan','30-year loan'],[[y,bal_after(320000,'5.75',pay15,min(y,15)*12) if y<15 else 0,bal_after(320000,'6.5',values['mortgage.payment'],y*12) if y<30 else 0] for y in [0,5,10,15,20,25,30]],['number','money','money'],'Year-end balances on a $320,000 loan: 15 years at 5.75% versus 30 years at 6.5%.','line',[1,2])
+# Retirement need: income gap divided by an initial withdrawal rate, then a projection.
+rt_rows=[[r,D(36000)/(D(str(r))/100)] for r in ['3.5','4','5']]
+for r,t in rt_rows: val(f'retireNeed.target{r}',t)
+exhibit('retire-target','Savings target for $3,000 a month',['Initial withdrawal rate (%)','Savings target (today’s dollars)'],[[float(r),t] for r,t in rt_rows],['percent','money'],'Gap of $3,000 a month ($36,000 a year) after an assumed $2,000 a month from Social Security. Target = annual gap ÷ rate. A planning shortcut, not a guarantee.','bars',[1])
+nest2=fv(50000,1000,7,360);need2=D(3000)*D('1.03')**30;target2=need2*12/D('0.04')
+val('retireNeed.nest',nest2);val('retireNeed.need',need2);val('retireNeed.target',target2);val('retireNeed.nestToday',nest2/D('1.03')**30);val('retireNeed.monthly',nest2*D('0.04')/12)
+case('retire-need','calculateRetirement',[dict(currentAge=35,retirementAge=65,currentSavings=50000,monthlyContribution=1000,annualReturnPercent=7,monthlyNeed=3000,inflationPercent=3,withdrawalRatePercent=4,lifeExpectancy=90)],dict(nestEgg=nest2,monthlyNeedAtRetirement=need2,safeMonthlyWithdrawal=nest2*D('0.04')/12,exceedsTarget=False),'360 end-month deposits at 7% / 12 on $50,000; $3,000 today grown 3% a year for 30 years; 4% of the projected balance / 12.',['retirement','socialSecurityPlanning'])
+exhibit('retire-gap','Projected savings against the target',['Measure','Future dollars at 65','In today’s dollars'],[['Projected savings',nest2,nest2/D('1.03')**30],['Target at 4%',target2,D(900000)]],['text','money','money'],'Age 35 to 65; $50,000 saved; $1,000 a month; 7% a year compounded monthly; 3% inflation. Hypothetical, not a forecast.','bars',[2])
+# Emergency fund: essential spending and the deposit needed at zero return.
+ess=[['Housing',1500],['Food',600],['Transportation',400],['Utilities',300],['Insurance',250],['Minimum debt payments',150]]
+exhibit('emergency-essentials','Essential monthly spending',['Expense','Monthly amount'],ess,['text','money'],'Only the bills you would still pay after a job loss. Total: $3,200 a month.','bars',[1])
+plan=[]
+for goal,years in [(9600,1),(9600,2),(19200,3)]:
+    m=D(goal-2000)/(years*12);plan.append([f'${goal:,} in {years*12} months',goal,years*12,m])
+    case(f'emergency-{goal}-{years}','calculateSavingsGoal',[dict(goalAmount=goal,alreadySaved=2000,annualReturnPercent=0,years=years)],dict(monthlyRequired=m),f'({goal} − 2000) / {years*12} months; no interest assumed.',['savings'])
+val('emergency.dep12',plan[0][3]);val('emergency.dep24',plan[1][3]);val('emergency.dep36',plan[2][3])
+exhibit('emergency-plan','Monthly deposit to reach the target',['Plan','Target','Months','Monthly deposit'],plan,['text','money','number','money'],'$2,000 already saved. No interest assumed, so the numbers are a cautious floor.')
+# 50/30/20: compare a guideline split with an actual plan.
+case('budget-503020','calculateBudget',[dict(monthlyIncome=5000,categories=[dict(name='Needs',amount=2900),dict(name='Wants',amount=1350),dict(name='Savings and extra debt payments',amount=750)])],dict(expenses=5000,surplus=0),'2900 + 1350 + 750 = 5000; every dollar assigned.',['budget'])
+exhibit('rule-503020','The 50/30/20 split on $5,000 take-home',['Bucket','Share (%)','Amount'],[['Needs',50,2500],['Wants',30,1500],['Savings and extra debt payments',20,1000]],['text','percent','money'],'Monthly take-home pay of $5,000. The split is a rule of thumb, not an official standard.','bars',[2])
+exhibit('rule-plan','A real plan next to the guideline',['Bucket','50/30/20 guide','This plan','Difference'],[['Needs',2500,2900,400],['Wants',1500,1350,-150],['Savings and extra debt payments',1000,750,-250]],['text','money','money','money'],'Same $5,000 take-home. Needs run $400 over the guide, so wants and savings are smaller.','bars',[2])
+# Credit card: fixed payments on a $5,000 balance at 22% APR.
+cc_rows=[]
+for payment in [100,150,250]:
+    n,i,ledger=loan_sim(5000,22,payment);cc_rows.append([payment,n,i,D(5000)+i])
+    val(f'card.months{payment}',n);val(f'card.interest{payment}',i)
+    case(f'card-{payment}','simulateLoan',[5000,22,payment],dict(months=n,interest=i),'Monthly interest = balance × 22% / 12; fixed payment; final payment capped.',['debt'])
+    if payment==100: val('card.firstInterest',ledger[0][2]);exhibit('card-ledger','Where the first $100 payments go',['Month','Payment','Interest','Principal','Balance'],ledger[:3],['number','money','money','money','money'],'$5,000 at 22% APR, interest charged monthly. Most of each early payment covers interest.')
+exhibit('card','Fixed payments on a $5,000 card balance',['Monthly payment','Months to pay off','Total interest','Total paid'],cc_rows,['money','number','money','money'],'22% APR, monthly interest, no new purchases or fees. A real minimum usually shrinks as the balance falls, which stretches payoff even further.','bars',[2])
+
 # Provenance for every visual, including arithmetic that has no corresponding engine.
 exhibit_cases = {
  'mortgage':['mortgage'], 'compound':['compound-monthly'], 'salary':['salary-2026'],
@@ -150,11 +208,17 @@ exhibit_cases = {
  'rent-buy':['rent-buy-1','rent-buy-10','rent-buy-11'], 'savings':['savings-growth'],
  'savings-zero':['savings-zero-1','savings-zero-2','savings-zero-3'], 'real':['nominal-real'],
  'apy':['apy-annual','apy-monthly-equivalent'], 'pay-periods':['salary-hourly'],
+ 'afford':['afford-300','afford-350','afford-400'], 'term':['mortgage','term-15','term-30-extra'], 'term-balance':['mortgage','term-15'],
+ 'retire-gap':['retire-need'], 'emergency-plan':['emergency-9600-1','emergency-9600-2','emergency-19200-3'],
+ 'rule-plan':['budget-503020'], 'card':['card-100','card-150','card-250'], 'card-ledger':['card-100'],
 }
 manual = {
  'retirement-rates':dict(inputs=dict(initialPortfolio=750000,initialRatesPercent=[3,4,5]),basis='Annual = initial portfolio × initial rate; monthly equivalent = annual / 12.'),
  'retirement':dict(inputs=dict(initialPortfolio=750000,initialRatePercent=4,inflationPercent=3,years=[1,2,3,10]),basis='Annual withdrawal = 750000 × .04 × 1.03^(year−1). This is a spending policy only, not a portfolio survival calculation.'),
  'sequence':dict(inputs=dict(initialPortfolio=100000,yearEndWithdrawal=10000,annualReturnPaths=[[20,-20],[-20,20]],inflation=0,fees=0,tax=0),basis='Apply each annual return to opening assets, then subtract $10,000; no production engine represents varying-return paths.'),
+ 'retire-target':dict(inputs=dict(monthlySpendingToday=5000,socialSecurityToday=2000,initialRatesPercent=[3.5,4,5]),basis='Target = (5000 − 2000) × 12 ÷ initial rate.'),
+ 'emergency-essentials':dict(inputs=dict(essentials=dict(ess)),basis='Sum of entered essential monthly expenses = 3200; three and six months = 9600 and 19200.'),
+ 'rule-503020':dict(inputs=dict(takeHome=5000,split=[50,30,20]),basis='Take-home × 50%, 30% and 20%.'),
  'savings-rate':dict(inputs=dict(takeHome=5000,expenses=3700,transfer=500,separateGrossScenario=dict(grossPay=8000,employeeRetirement=400,afterTaxSaving=500,employerRetirement=200)),basis='Explicit savings numerator / named income denominator × 100; employer-inclusive illustration adds employer contribution to both.'),
 }
 for key,e in exhibits.items():

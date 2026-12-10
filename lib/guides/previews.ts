@@ -133,4 +133,54 @@ export const guidePreviews: Record<string, GuidePreview> = {
     ],
     takeaway: 'An initial withdrawal rule, not a guarantee of lifelong income.',
   },
+  'how-much-house-can-i-afford': {
+    context: '10% down · 6.5% for 30 years · tax, insurance and PMI included',
+    values: [
+      { label: '$300,000 home', value: `${money('afford', 0, 4)}/mo` },
+      { label: '$350,000 home', value: `${money('afford', 1, 4)}/mo` },
+      { label: '$400,000 home', value: `${money('afford', 2, 4)}/mo` },
+    ],
+    takeaway: 'Pick the monthly cost first. The price follows.',
+  },
+  '15-vs-30-year-mortgage': {
+    context: '$320,000 loan · 30 years at 6.5% vs 15 years at 5.75%',
+    values: [
+      { label: '30-year interest', value: money('term', 0, 3) },
+      { label: '15-year interest', value: money('term', 1, 3) },
+    ],
+    takeaway: 'A higher payment for half the time and far less interest.',
+  },
+  'how-much-do-i-need-to-retire': {
+    context: '$3,000 a month to cover after Social Security',
+    values: [
+      { label: 'Target at 4%', value: money('retire-target', 1, 1) },
+      { label: 'Target at 3.5%', value: money('retire-target', 0, 1) },
+    ],
+    takeaway: 'Yearly gap divided by a withdrawal rate gives a starting target.',
+  },
+  'emergency-fund': {
+    context: '$3,200 of essential bills · $2,000 saved',
+    values: [
+      { label: '3-month target', value: money('emergency-plan', 0, 1) },
+      { label: 'Save in 12 months', value: `${money('emergency-plan', 0, 3)}/mo` },
+    ],
+    takeaway: 'Size it from the bills you can’t skip.',
+  },
+  '50-30-20-budget': {
+    context: '$5,000 monthly take-home pay',
+    values: [
+      { label: 'Needs', value: money('rule-503020', 0, 2) },
+      { label: 'Wants', value: money('rule-503020', 1, 2) },
+      { label: 'Saving', value: money('rule-503020', 2, 2) },
+    ],
+    takeaway: 'A quick check on a budget, not a test to pass.',
+  },
+  'credit-card-minimum-payments': {
+    context: '$5,000 balance · 22% APR',
+    values: [
+      { label: '$100 a month', value: `${exhibits.card.rows[0][1]} months` },
+      { label: '$250 a month', value: `${exhibits.card.rows[2][1]} months` },
+    ],
+    takeaway: 'Small payments on a high rate mostly pay interest.',
+  },
 };
