@@ -2962,25 +2962,25 @@
     "retire-target": {
       "title": "Savings target for $3,000 a month",
       "columns": [
-        "Initial withdrawal rate (%)",
+        "Initial withdrawal rate",
         "Savings target (today\u2019s dollars)"
       ],
       "rows": [
         [
-          3.5,
+          "3.5% withdrawal rate",
           1028571.4285714285
         ],
         [
-          4.0,
+          "4% withdrawal rate",
           900000.0
         ],
         [
-          5.0,
+          "5% withdrawal rate",
           720000.0
         ]
       ],
       "formats": [
-        "percent",
+        "text",
         "money"
       ],
       "note": "Gap of $3,000 a month ($36,000 a year) after an assumed $2,000 a month from Social Security. Target = annual gap \u00f7 rate. A planning shortcut, not a guarantee.",
@@ -3354,26 +3354,26 @@
       ],
       "rows": [
         [
-          100,
+          "$100 a month",
           137,
           8678.06149655645,
           13678.06149655645
         ],
         [
-          150,
+          "$150 a month",
           52,
           2798.0508846158796,
           7798.05088461588
         ],
         [
-          250,
+          "$250 a month",
           26,
           1285.7225187300364,
           6285.722518730036
         ]
       ],
       "formats": [
-        "money",
+        "text",
         "number",
         "money",
         "money"

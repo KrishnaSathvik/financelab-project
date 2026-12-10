@@ -171,7 +171,7 @@ exhibit('term-balance','Loan balance over time',['Year','15-year loan','30-year 
 # Retirement need: income gap divided by an initial withdrawal rate, then a projection.
 rt_rows=[[r,D(36000)/(D(str(r))/100)] for r in ['3.5','4','5']]
 for r,t in rt_rows: val(f'retireNeed.target{r}',t)
-exhibit('retire-target','Savings target for $3,000 a month',['Initial withdrawal rate (%)','Savings target (today’s dollars)'],[[float(r),t] for r,t in rt_rows],['percent','money'],'Gap of $3,000 a month ($36,000 a year) after an assumed $2,000 a month from Social Security. Target = annual gap ÷ rate. A planning shortcut, not a guarantee.','bars',[1])
+exhibit('retire-target','Savings target for $3,000 a month',['Initial withdrawal rate','Savings target (today’s dollars)'],[[f'{r}% withdrawal rate',t] for r,t in rt_rows],['text','money'],'Gap of $3,000 a month ($36,000 a year) after an assumed $2,000 a month from Social Security. Target = annual gap ÷ rate. A planning shortcut, not a guarantee.','bars',[1])
 nest2=fv(50000,1000,7,360);need2=D(3000)*D('1.03')**30;target2=need2*12/D('0.04')
 val('retireNeed.nest',nest2);val('retireNeed.need',need2);val('retireNeed.target',target2);val('retireNeed.nestToday',nest2/D('1.03')**30);val('retireNeed.monthly',nest2*D('0.04')/12)
 case('retire-need','calculateRetirement',[dict(currentAge=35,retirementAge=65,currentSavings=50000,monthlyContribution=1000,annualReturnPercent=7,monthlyNeed=3000,inflationPercent=3,withdrawalRatePercent=4,lifeExpectancy=90)],dict(nestEgg=nest2,monthlyNeedAtRetirement=need2,safeMonthlyWithdrawal=nest2*D('0.04')/12,exceedsTarget=False),'360 end-month deposits at 7% / 12 on $50,000; $3,000 today grown 3% a year for 30 years; 4% of the projected balance / 12.',['retirement','socialSecurityPlanning'])
@@ -192,11 +192,11 @@ exhibit('rule-plan','A real plan next to the guideline',['Bucket','50/30/20 guid
 # Credit card: fixed payments on a $5,000 balance at 22% APR.
 cc_rows=[]
 for payment in [100,150,250]:
-    n,i,ledger=loan_sim(5000,22,payment);cc_rows.append([payment,n,i,D(5000)+i])
+    n,i,ledger=loan_sim(5000,22,payment);cc_rows.append([f'${payment} a month',n,i,D(5000)+i])
     val(f'card.months{payment}',n);val(f'card.interest{payment}',i)
     case(f'card-{payment}','simulateLoan',[5000,22,payment],dict(months=n,interest=i),'Monthly interest = balance × 22% / 12; fixed payment; final payment capped.',['debt'])
     if payment==100: val('card.firstInterest',ledger[0][2]);exhibit('card-ledger','Where the first $100 payments go',['Month','Payment','Interest','Principal','Balance'],ledger[:3],['number','money','money','money','money'],'$5,000 at 22% APR, interest charged monthly. Most of each early payment covers interest.')
-exhibit('card','Fixed payments on a $5,000 card balance',['Monthly payment','Months to pay off','Total interest','Total paid'],cc_rows,['money','number','money','money'],'22% APR, monthly interest, no new purchases or fees. A real minimum usually shrinks as the balance falls, which stretches payoff even further.','bars',[2])
+exhibit('card','Fixed payments on a $5,000 card balance',['Monthly payment','Months to pay off','Total interest','Total paid'],cc_rows,['text','number','money','money'],'22% APR, monthly interest, no new purchases or fees. A real minimum usually shrinks as the balance falls, which stretches payoff even further.','bars',[2])
 
 # Provenance for every visual, including arithmetic that has no corresponding engine.
 exhibit_cases = {

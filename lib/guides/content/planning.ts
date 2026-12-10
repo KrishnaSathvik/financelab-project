@@ -18,11 +18,9 @@ If you put down less than 20%, a conventional loan usually adds private mortgage
 Other costs do not show up on the loan at all. These include HOA dues, repairs, maintenance and higher utility bills. Set money aside for them too. The calculator lets you add tax, insurance, HOA and PMI so you can see one total.`,sources:['housing','pmi']},
 {id:'example',heading:'Worked example: three prices, one budget',body:`Say your household earns $10,000 a month before tax. At 28%, the rule of thumb points to about ${w('afford.cap')} a month for housing. You have 10% to put down. The rate is 6.5% fixed for 30 years.
 
-Assume property tax is 1.2% of the price each year, insurance is $1,800 a year and PMI is 0.5% of the loan each year. Here is the full monthly cost at three prices:
+Assume property tax is 1.2% of the price each year, insurance is $1,800 a year and PMI is 0.5% of the loan each year. The table below shows the full monthly cost at three prices.
 
-- $300,000 home: ${m('afford.total300')} a month, of which ${m('afford.pi300')} is principal and interest.
-- $350,000 home: ${m('afford.total350')} a month, of which ${m('afford.pi350')} is principal and interest.
-- $400,000 home: ${m('afford.total400')} a month, of which ${m('afford.pi400')} is principal and interest.
+A $300,000 home costs ${m('afford.total300')} a month. A $350,000 home costs ${m('afford.total350')}. A $400,000 home costs ${m('afford.total400')}, of which ${m('afford.pi400')} is principal and interest.
 
 The $350,000 home fits under the ${w('afford.cap')} line. The $400,000 home does not. Notice that the extra costs add more than $500 a month at every price. If you looked only at principal and interest, the $400,000 home would seem to fit.`,exhibits:['afford']},
 {id:'levers',heading:'Four things that change the answer',body:`The rate matters most. A higher rate raises the payment on the same loan. Even half a point can move your price range by thousands of dollars.
