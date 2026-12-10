@@ -69,7 +69,7 @@ describe("machine-readable SEO files", () => {
     const robotsFile = robots();
 
     expect(urls).toContain(SITE_URL);
-    expect(urls.some((url) => url.endsWith("/calculators"))).toBe(true);
+    expect(urls.some((url) => url.endsWith("/calculators"))).toBe(false);
     expect(urls.some((url) => url.endsWith("/how-it-works"))).toBe(true);
     expect(urls.some((url) => /\/(sources|privacy|disclaimer)$/.test(url))).toBe(false);
     expect(urls.some((url) => url.endsWith("/guides"))).toBe(true);

@@ -39,7 +39,7 @@ export default function AboutPage() {
       description={`${SITE_NAME} is a set of free calculators and plain-language guides. Start with your own numbers and see what changes the result.`}
       actions={
         <>
-          <Link href="/calculators" className="text-[17px] font-semibold text-foreground">
+          <Link href="/#tools" className="text-[17px] font-semibold text-foreground">
             Explore calculators →
           </Link>
           <Link href="/how-it-works" className="text-[17px] font-medium text-muted">

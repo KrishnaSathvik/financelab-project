@@ -39,11 +39,7 @@ test('homepage, guide library and footer categories stay coherent', async ({ pag
   await expect(page.getByText('Featured guide')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'APR vs APY vs Investment Return', exact: true })).toBeVisible();
   await page.goto('/calculators');
-  for (const width of [1440, 390, 320]) {
-    await page.setViewportSize({ width, height: 1000 });
-    await page.screenshot({ path: `output/playwright/calculator-directory-hero-${width}.png` });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-  }
+  await expect(page).toHaveURL(/\/$/);
   const footer = page.getByRole('navigation', { name: 'Footer', exact: true });
   await expect(footer.getByRole('link')).toHaveCount(1);
   for (const [label, href] of [['About', '/about']]) {

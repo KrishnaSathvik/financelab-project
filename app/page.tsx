@@ -33,20 +33,7 @@ export default function HomePage() {
         title="Understand the numbers behind your money."
         description="Tools for mortgages, investing, retirement, budgeting, debt and savings—with clear calculations and visual explanations."
         illustration={<HeroIllustration />}
-      >
-        <Link href="#tools" className="text-[17px] font-semibold text-foreground">
-          See all tools <span aria-hidden="true">→</span>
-        </Link>
-        <Link href="/how-it-works" className="text-[17px] font-medium text-muted">
-          How it works <span aria-hidden="true">→</span>
-        </Link>
-      </PageHero>
-      <ul className="trust-grid">
-        <li>Free to use</li>
-        <li>No account required</li>
-        <li>Calculations stay in your browser</li>
-        <li>Formulas you can inspect</li>
-      </ul>
+      />
       <section id="tools" className="home-section scroll-mt-24" aria-labelledby="tools-title">
         <h2 id="tools-title" className="section-title">All 10 calculators</h2>
         <div className="tools-grid tools-grid-home">

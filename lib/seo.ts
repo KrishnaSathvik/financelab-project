@@ -77,8 +77,7 @@ export function calculatorJsonLd(calculator: CalculatorDefinition) {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-        { "@type": "ListItem", position: 2, name: "Calculators", item: `${SITE_URL}/calculators` },
-        { "@type": "ListItem", position: 3, name: calculator.name, item: url },
+        { "@type": "ListItem", position: 2, name: calculator.name, item: url },
       ],
     },
     {
@@ -134,7 +133,6 @@ export function llmsTxt() {
     "## Main Pages",
     "",
     `- [Home](${SITE_URL}/)`,
-    `- [Calculators](${SITE_URL}/calculators)`,
     `- [Guides](${SITE_URL}/guides)`,
     `- [How it works](${SITE_URL}/how-it-works)`,
     `- [About, privacy and disclaimer](${SITE_URL}/about)`,

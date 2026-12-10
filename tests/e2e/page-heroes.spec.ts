@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-for (const route of ['/', '/calculators', '/guides', '/how-it-works', '/about']) {
+for (const route of ['/', '/guides', '/how-it-works', '/about']) {
   test(`${route} has the shared responsive hero`, async ({ page }) => {
     await page.goto(route);
     const hero = page.locator('[data-page-hero]');

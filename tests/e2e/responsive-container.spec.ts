@@ -22,18 +22,15 @@ test.describe("responsive container pass v1", () => {
       const shell = await widthOf(page, ".site-container");
       const header = await widthOf(page, ".header-inner");
       const footer = await widthOf(page, "footer .site-container");
-      const trustCols = await page.locator(".trust-grid > li").evaluateAll((nodes) => new Set(nodes.map((node) => Math.round(node.getBoundingClientRect().x))).size);
       const toolCols = await page.locator(".tools-grid > a").evaluateAll((nodes) => new Set(nodes.map((node) => Math.round(node.getBoundingClientRect().x))).size);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
       expect(Math.abs(shell - header)).toBeLessThanOrEqual(2);
       expect(Math.abs(shell - footer)).toBeLessThanOrEqual(2);
-      expect(trustCols).toBe(4);
       expect(toolCols).toBe(5);
       measured[width] = { shell, header, ratio: shell / width };
       await page.screenshot({ path: `${out}/home-${width}.png`, fullPage: true });
       if (width === 1792) {
         await page.locator("[data-page-hero]").screenshot({ path: `${out}/home-hero-1792.png`, style: hideHeader });
-        await page.locator(".trust-grid").screenshot({ path: `${out}/home-trust-1792.png`, style: hideHeader });
         await page.locator(".tools-grid").screenshot({ path: `${out}/home-tools-1792.png`, style: hideHeader });
       }
     }
@@ -64,11 +61,11 @@ test.describe("responsive container pass v1", () => {
     for (const width of [1440, 1792] as const) {
       await page.setViewportSize({ width, height: 1100 });
 
-      await page.goto("/calculators");
+      await page.goto("/");
       const directory = await widthOf(page, ".site-container");
       expect(directory).toBeGreaterThan(width >= 1600 ? 1400 : 1280);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-      await page.screenshot({ path: `${out}/calculators-${width}.png`, fullPage: true });
+      await page.screenshot({ path: `${out}/home-shell-${width}.png`, fullPage: true });
 
       await page.goto("/calculators/mortgage");
       const product = await widthOf(page, ".site-container-product");

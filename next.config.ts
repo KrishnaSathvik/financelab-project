@@ -25,7 +25,8 @@ const nextConfig: NextConfig = {
     // Sources now live with each calculator on /how-it-works; privacy and the
     // disclaimer are sections of /about.
     return [
-      { source: "/sources", destination: "/how-it-works", permanent: true },
+      { source: "/calculators", destination: "/", permanent: true },
+    { source: "/sources", destination: "/how-it-works", permanent: true },
       { source: "/privacy", destination: "/about#privacy", permanent: true },
       { source: "/disclaimer", destination: "/about#disclaimer", permanent: true },
     ];

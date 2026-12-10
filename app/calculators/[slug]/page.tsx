@@ -54,7 +54,6 @@ export default async function CalculatorPage({ params }: PageProps) {
       <PageBreadcrumbs
         items={[
           { name: "Home", href: "/" },
-          { name: "Calculators", href: "/calculators" },
           { name: calculator.name },
         ]}
       />

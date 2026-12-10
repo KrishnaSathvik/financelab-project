@@ -12,7 +12,7 @@ test('about combines who we are, privacy and the disclaimer on one page', async 
   await expect(page.getByRole('heading', { name: 'Not financial advice', exact: true })).toBeVisible();
   await expect(page.getByText('Google Analytics 4', { exact: false })).toBeVisible();
   await expect(page.getByText('Include my current inputs', { exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Explore calculators →' })).toHaveAttribute('href', '/calculators');
+  await expect(page.getByRole('link', { name: 'Explore calculators →' })).toHaveAttribute('href', '/#tools');
   await expect(page.getByRole('link', { name: 'How it works →' })).toHaveAttribute('href', '/how-it-works');
   expect(await page.locator('.principle-card').evaluateAll((nodes) => new Set(nodes.map((node) => Math.round(node.getBoundingClientRect().x))).size)).toBe(3);
   await page.screenshot({ path: screenshot('about-desktop.png'), fullPage: true, style: hideHeader });

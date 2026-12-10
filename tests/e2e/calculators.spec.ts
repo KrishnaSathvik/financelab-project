@@ -13,7 +13,7 @@ for (const slug of slugs) test(`${slug} calculates without browser errors`, asyn
   const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
   await expect(crumbs).toHaveCount(1);
   await expect(crumbs.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
-  await expect(crumbs.getByRole("link", { name: "Calculators" })).toHaveAttribute("href", "/calculators");
+  await expect(crumbs.getByRole("link", { name: "Calculators" })).toHaveCount(0);
   await expect(crumbs).toContainText(calculators[slug].name);
   await calculate(page);
   await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0);

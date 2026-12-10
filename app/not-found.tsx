@@ -14,7 +14,7 @@ export default function NotFound() {
       <h1 className="mt-3 text-4xl font-semibold tracking-tight">Page not found</h1>
       <p className="mt-3 text-muted">That page doesn’t exist. Try one of the calculators or guides instead.</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <Link href="/calculators" className="inline-flex h-12 items-center rounded-xl bg-primary px-5 text-sm font-semibold text-inverse">
+        <Link href="/#tools" className="inline-flex h-12 items-center rounded-xl bg-primary px-5 text-sm font-semibold text-inverse">
           Browse calculators
         </Link>
         <Link href="/guides" className="inline-flex h-12 items-center rounded-xl border border-border px-5 text-sm font-semibold">

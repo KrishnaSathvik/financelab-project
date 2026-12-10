@@ -6,7 +6,6 @@ import { SITE_CONTENT_UPDATED, SITE_URL } from "@/lib/site";
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     "",
-    "/calculators",
     "/guides",
     "/how-it-works",
     "/about",

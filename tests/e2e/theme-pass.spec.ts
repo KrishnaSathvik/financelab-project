@@ -68,10 +68,10 @@ test("theme tokens, switch, contrast and surfaces", async ({ page }) => {
   expect(await header.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await tokenColor(page, "--surface"));
   await expect(page.getByRole("link", { name: "Explore calculators" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Find your calculator" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "See all tools" })).toBeVisible();
-  await expect(page.locator("[data-page-hero]").getByRole("link", { name: "How it works" })).toBeVisible();
+  await expect(page.locator("[data-page-hero]").getByRole("link")).toHaveCount(0);
+  await expect(page.locator(".trust-grid")).toHaveCount(0);
   await expect(page.locator("#tools .tools-grid > a")).toHaveCount(10);
-  const button = page.getByRole("link", { name: "See all tools" });
+  const button = page.locator("#tools .tools-grid > a").first();
   expect(contrast(await button.evaluate((el) => getComputedStyle(el).color), await canvasColor(page))).toBeGreaterThanOrEqual(4.5);
 
   await page.getByRole("button", { name: "Switch to dark mode" }).click();
@@ -82,7 +82,7 @@ test("theme tokens, switch, contrast and surfaces", async ({ page }) => {
   await expect.poll(async () => header.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await tokenColor(page, "--surface"));
   expect(contrast(await button.evaluate((el) => getComputedStyle(el).color), await canvasColor(page))).toBeGreaterThanOrEqual(4.5);
 
-  await page.goto("/calculators");
+  await page.goto("/");
   const chip = page.locator(".icon-chip.tint-home").first();
   await expect(chip).toBeVisible();
   expect(await chip.evaluate((el) => `${el.clientWidth}x${el.clientHeight}`)).toBe("36x36");
@@ -134,8 +134,6 @@ test("neutral-palette-v2 screenshot matrix", async ({ page }) => {
     { path: "/", file: "home", theme: "dark", width: 1440 },
     { path: "/", file: "home", theme: "light", width: 390 },
     { path: "/", file: "home", theme: "dark", width: 390 },
-    { path: "/calculators", file: "calculators", theme: "light", width: 1440 },
-    { path: "/calculators", file: "calculators", theme: "dark", width: 1440 },
     { path: "/calculators/mortgage", file: "mortgage", theme: "light", width: 1440, prepare: async (p) => { await p.locator(".calculator-summary").waitFor(); } },
     { path: "/calculators/mortgage", file: "mortgage", theme: "dark", width: 1440, prepare: async (p) => { await p.locator(".calculator-summary").waitFor(); } },
     { path: "/calculators/mortgage", file: "mortgage", theme: "light", width: 390, prepare: async (p) => { await p.locator(".calculator-summary").waitFor(); } },
