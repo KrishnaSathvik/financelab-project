@@ -10,7 +10,7 @@
   --surface-raised: #ffffff;
   --text: #111111;
   --text-secondary: #666666;
-  --text-tertiary: #8a8a8a;
+  --text-tertiary: #737373;
   --text-inverse: #ffffff;
   --border: #e5e5e5;
   --border-strong: #d4d4d4;
@@ -41,9 +41,9 @@
   --debt-soft: #fff7ed;
   --net-worth-soft: #f0f9ff;
   --comparison-soft: #fff7ed;
-  --success: #16a34a;
+  --success: #15803d;
   --success-soft: #ecfdf5;
-  --warning: #d97706;
+  --warning: #b45309;
   --warning-soft: #fffbeb;
   --error: #dc2626;
   --error-soft: #fef2f2;
@@ -96,7 +96,7 @@
   --surface-raised: #161616;
   --text: #fafafa;
   --text-secondary: #b3b3b3;
-  --text-tertiary: #7a7a7a;
+  --text-tertiary: #8f8f8f;
   --text-inverse: #111111;
   --border: #262626;
   --border-strong: #363636;
@@ -1306,12 +1306,12 @@ button { min-width: 44px; }
   border-radius: 12px;
   background: var(--surface-subtle);
 }
-.chart-inspection button { min-width: 32px; min-height: 32px; font-size: 22px; margin: -8px -6px -4px 0; }
+.chart-inspection button { min-width: 44px; min-height: 44px; font-size: 22px; margin: -8px -6px -4px 0; }
 .chart-inspection dl { display: grid; gap: 10px; margin-top: 10px; }
 .chart-inspection dl > div, .chart-inspection-head { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
 .chart-inspection dt { color: var(--muted); font-size: 12px; }
 .chart-inspection dd { font-weight: 650; font-variant-numeric: tabular-nums; }
-.money-tooltip button { pointer-events: auto; min-width: 32px; min-height: 32px; margin: -8px -6px -4px 0; font-size: 22px; }
+.money-tooltip button { pointer-events: auto; min-width: 44px; min-height: 44px; margin: -8px -6px -4px 0; font-size: 22px; }
 .money-tooltip dl { display: grid; gap: 10px; margin-top: 10px; }
 .money-tooltip dl > div { display: grid; gap: 2px; }
 .money-tooltip dt { color: var(--muted); font-size: 11px; }
@@ -1335,12 +1335,12 @@ button { min-width: 44px; }
 .result-detail-copy { margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 1.6; max-width: 42rem; }
 .result-detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
 .period-toggle { display: inline-flex; flex-wrap: wrap; padding: 3px; border-radius: 10px; background: var(--surface-subtle); }
-.period-toggle button { min-height: 36px; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.period-toggle button { min-height: 44px; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
 .period-toggle button[aria-pressed="true"] { color: var(--text-inverse); background: var(--primary); }
-.download-action { min-height: 36px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-weight: 600; }
+.download-action { min-height: 44px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-weight: 600; }
 .download-action:hover { background: var(--surface-subtle); }
 .year-selector { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
-.year-selector select { width: auto; min-width: 88px; min-height: 36px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+.year-selector select { width: auto; min-width: 88px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
 .result-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .result-table thead { background: var(--surface-subtle); color: var(--text-secondary); }
 .result-table th { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -1831,3 +1831,19 @@ button { min-width: 44px; }
 .chart-stage[data-chart-kind="horizontal"][data-point-count="3"] { height: 180px; }
 
 @media (max-width: 639px) { .salary-frequency > div { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+
+/* Results render live; the "See results" shortcut is only needed when the
+   form and results are stacked. */
+@media (min-width: 1050px) {
+  .see-results-button { display: none; }
+}
+.calculator-summary:focus { outline: none; }
+
+/* Home shows all ten tools in one grid; 5 × 2 on wide screens avoids orphan cards. */
+@media (min-width: 640px) {
+  .tools-grid.tools-grid-home,
+  .tools-grid.tools-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  .tools-grid.tools-grid-home { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}

@@ -16,7 +16,7 @@ import { ResultDataTable, ResultDetailSection, moneyCell } from "@/components/ca
 import { useSharedInputs } from "@/lib/use-shared-inputs";
 import { ShareBar } from "@/components/calculator/share-bar";
 import { useCalculatorFlow } from "@/components/calculator/use-flow";
-import { NumberField } from "@/components/inputs/fields";
+import { NumberField, NumberInput } from "@/components/inputs/fields";
 import { SegmentedControl } from "@/components/inputs/segmented";
 import { EmptyResults, HeroResult } from "@/components/results/stats";
 import { calculators } from "@/lib/calculators/catalog";
@@ -54,7 +54,7 @@ const netWorthFallback: SavedNetWorth = {
 };
 
 export function NetWorthCalculator() {
-  const { hasCalculated, calculate, markReset } = useCalculatorFlow();
+  const { calculate } = useCalculatorFlow();
   const { value, update, save, clear, saved } = useDeviceRecord(
     "net-worth",
     netWorthFallback,
@@ -197,19 +197,17 @@ export function NetWorthCalculator() {
           </section>
           <CalculatorActions
             confirmReset
-            calculateAriaLabel="Calculate net worth"
             onCalculate={calculate}
             onReset={() => {
               update(netWorthFallback);
               setShowProjection(false);
-              markReset();
             }}
           />
           <DeviceSaveBar saved={saved} onSave={save} onClear={clear} />
         </div>
       }
       results={
-        !hasCalculated || !snapshot ? (
+        !snapshot ? (
           <EmptyResults slug="net-worth"
             labels={["Current net worth", "Total assets", "Total liabilities"]}
           />
@@ -234,6 +232,7 @@ export function NetWorthCalculator() {
               <div className="flex items-center justify-between gap-3">
                 <p className="font-semibold">Future projection</p>
                 <SegmentedControl
+                  label="Projection"
                   value={showProjection ? "on" : "off"}
                   onChange={(value) => setShowProjection(value === "on")}
                   options={[
@@ -330,7 +329,7 @@ export function NetWorthCalculator() {
         )
       }
       analysis={
-        hasCalculated && snapshot ? (
+        snapshot ? (
           <ResultDetailSection
               title="Assets & liabilities"
               description="The current balance sheet behind net worth. Projection, if enabled, stays separate."
@@ -408,22 +407,20 @@ function LedgerRow({
           />
         ) : null}
       </div>
-      <input
-        type="number"
-        value={item.amount || ""}
-        onChange={(event) =>
-          onChange({ amount: event.target.value.trim() === "" ? Number.NaN : Number(event.target.value) })
-        }
-        className="h-12 rounded-xl border border-border bg-card px-3 text-base"
+      <NumberInput
+        value={item.amount}
+        invalid={!Number.isFinite(item.amount)}
+        onChange={(amount) => onChange({ amount })}
+        className="field-control h-12 rounded-xl border border-border bg-card px-3 text-base tabular-nums"
         aria-label={`${item.name || "Item"} value`}
       />
       <button
         type="button"
         className="inline-flex h-12 w-11 items-center justify-center rounded-xl border border-border"
         onClick={onRemove}
-        aria-label={`Remove ${item.name}`}
+        aria-label={`Remove ${item.name || "item"}`}
       >
-        <X className="h-4 w-4" />
+        <X className="h-4 w-4" aria-hidden="true" />
       </button>
     </div>
   );

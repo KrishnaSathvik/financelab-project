@@ -267,7 +267,7 @@ export const calculatorPageCopy: Record<CalculatorSlug, CalculatorPageCopy> = {
     resultTerms: [
       {
         heading: "Buyer net position",
-        body: "Estimated home value minus remaining mortgage balance. Selling costs and tax effects are not modeled.",
+        body: "Estimated sale value after selling costs, minus the remaining mortgage balance, plus any owner investments. Tax effects are not modeled.",
       },
       {
         heading: "Renter net position",

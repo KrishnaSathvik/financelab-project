@@ -5,19 +5,6 @@ function assertNever(value: never): never {
   throw new Error(`Unhandled guide variant: ${String(value)}`);
 }
 
-export function GuideKicker({ children }: { children: ReactNode }) {
-  return <p className="guide-kicker">{children}</p>;
-}
-
-export function GuideAside({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <aside className="guide-aside">
-      <p className="guide-kicker">{label}</p>
-      {children}
-    </aside>
-  );
-}
-
 export function GuideCallout({ tone, children }: { tone: CalloutTone; children: ReactNode }) {
   let label = "Note";
   switch (tone) {
@@ -134,19 +121,3 @@ export function GuideChecklist({ title, steps }: { title?: string; steps: string
   );
 }
 
-export function GuideTimeline({ title, children }: { title?: string; children: ReactNode }) {
-  return (
-    <div className="guide-timeline">
-      {title ? <p className="guide-kicker">{title}</p> : null}
-      {children}
-    </div>
-  );
-}
-
-export function GuideFigure({ children }: { children: ReactNode }) {
-  return <div className="guide-figure-wrap">{children}</div>;
-}
-
-export function GuideTable({ children }: { children: ReactNode }) {
-  return <div className="guide-table-wrap">{children}</div>;
-}

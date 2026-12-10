@@ -31,7 +31,7 @@ const defaults = {
 };
 
 export function InvestmentCalculator() {
-  const { hasCalculated, calculate, markReset } = useCalculatorFlow();
+  const { calculate } = useCalculatorFlow();
   const [startingAmount, setStartingAmount] = useState(defaults.startingAmount);
   const [monthlyContribution, setMonthlyContribution] = useState(defaults.monthlyContribution);
   const [annualReturnPercent, setAnnualReturnPercent] = useState(defaults.annualReturnPercent);
@@ -133,7 +133,6 @@ export function InvestmentCalculator() {
             </>
           ) : null}
           <CalculatorActions
-            calculateAriaLabel="Calculate compound interest"
             onCalculate={calculate}
             onReset={() => {
               setStartingAmount(defaults.startingAmount);
@@ -144,13 +143,12 @@ export function InvestmentCalculator() {
               setContributionIncreasePercent(defaults.contributionIncreasePercent);
               setInflationPercent(defaults.inflationPercent);
               setShowAdvanced(false);
-              markReset();
             }}
           />
         </div>
       }
       results={
-        !hasCalculated || !result ? (
+        !result ? (
           <EmptyResults slug="compound-interest" labels={["Future value", "Contributions", "Investment growth"]} />
         ) : (
           <>
@@ -173,7 +171,7 @@ export function InvestmentCalculator() {
         )
       }
       analysis={
-        hasCalculated && result ? (
+        result ? (
           <>
             <ResultDetailSection
               title="Growth by year"

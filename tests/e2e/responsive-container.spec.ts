@@ -28,14 +28,13 @@ test.describe("responsive container pass v1", () => {
       expect(Math.abs(shell - header)).toBeLessThanOrEqual(2);
       expect(Math.abs(shell - footer)).toBeLessThanOrEqual(2);
       expect(trustCols).toBe(4);
-      expect(toolCols).toBe(3);
+      expect(toolCols).toBe(5);
       measured[width] = { shell, header, ratio: shell / width };
       await page.screenshot({ path: `${out}/home-${width}.png`, fullPage: true });
       if (width === 1792) {
         await page.locator("[data-page-hero]").screenshot({ path: `${out}/home-hero-1792.png`, style: hideHeader });
         await page.locator(".trust-grid").screenshot({ path: `${out}/home-trust-1792.png`, style: hideHeader });
         await page.locator(".tools-grid").screenshot({ path: `${out}/home-tools-1792.png`, style: hideHeader });
-        await page.locator(".mortgage-demo-grid").screenshot({ path: `${out}/home-demo-1792.png`, style: hideHeader });
       }
     }
 

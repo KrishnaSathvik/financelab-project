@@ -4,9 +4,9 @@ import { BookOpen, Calculator, Eye, LineChart, LockKeyhole, Search } from "lucid
 import { TrustCta, TrustPage, TrustSection } from "@/components/layout/trust-page";
 
 export const metadata: Metadata = {
-  title: "About MoneyBasis",
+  title: { absolute: "About MoneyBasis — Free, Private Financial Calculators" },
   description:
-    "Free, transparent tools for understanding everyday money decisions.",
+    "MoneyBasis builds free, private financial calculators and guides with transparent formulas, stated assumptions and cited sources. No account required.",
   alternates: { canonical: "/about" },
 };
 

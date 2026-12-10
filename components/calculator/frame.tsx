@@ -6,41 +6,33 @@ import { LockKeyhole, SlidersHorizontal } from "lucide-react";
 export function CalculatorActions({
   onReset,
   onCalculate,
-  calculateLabel = "Calculate",
-  calculateAriaLabel,
   confirmReset = false,
 }: {
   onReset: () => void;
   onCalculate?: () => void;
-  calculateLabel?: string;
-  calculateAriaLabel?: string;
   confirmReset?: boolean;
 }) {
   return (
     <div className="space-y-3 pt-3">
+      {onCalculate ? (
+        <button
+          type="button"
+          onClick={onCalculate}
+          className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-primary text-sm font-semibold text-inverse hover:bg-primary-hover see-results-button"
+        >
+          See results
+        </button>
+      ) : null}
       <button
         type="button"
-        aria-label={calculateAriaLabel ?? calculateLabel}
         onClick={() => {
-          onCalculate?.();
-        }}
-        className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-primary text-sm font-semibold text-inverse hover:bg-primary-hover"
-      >
-        {calculateLabel}
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          if (confirmReset && !window.confirm("Reset calculator?")) return;
+          if (confirmReset && !window.confirm("Reset calculator to its default values?")) return;
           onReset();
         }}
         className="inline-flex h-12 w-full items-center justify-center rounded-xl border border-border bg-card text-sm font-medium text-foreground hover:bg-surface"
       >
-        Reset
+        Reset to defaults
       </button>
-      <p className="text-center text-xs leading-5 text-muted">
-        Nothing is uploaded when you calculate.
-      </p>
     </div>
   );
 }
@@ -85,7 +77,7 @@ export function CalculatorFrame({
         </p>
         <div className="mt-5 flex flex-wrap gap-5 text-sm text-muted">
           <span className="inline-flex items-center gap-2">
-            <LockKeyhole size={15} /> Runs in your browser
+            <LockKeyhole size={15} aria-hidden="true" /> Runs in your browser
           </span>
         </div>
       </header>
@@ -104,7 +96,7 @@ export function CalculatorFrame({
           <div className="mt-6">{inputs}
             {validationError ? <p role="alert" className="mt-4 text-sm text-negative">{validationError}</p> : null}</div>
         </section>
-        <section className="calculator-summary">
+        <section className="calculator-summary" tabIndex={-1} aria-label="Results summary">
           {results}
         </section>
         </div>

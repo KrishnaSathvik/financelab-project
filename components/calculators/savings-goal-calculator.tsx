@@ -12,6 +12,7 @@ import { ProgressBar } from "@/components/calculator/progress-bar";
 import { useSharedInputs } from "@/lib/use-shared-inputs";
 import { ShareBar } from "@/components/calculator/share-bar";
 import { useCalculatorFlow } from "@/components/calculator/use-flow";
+import { formatMonthYear, useToday } from "@/lib/use-today";
 import { NumberField } from "@/components/inputs/fields";
 import { EmptyResults, HeroResult } from "@/components/results/stats";
 import { calculators } from "@/lib/calculators/catalog";
@@ -28,7 +29,7 @@ const defaults = {
 };
 
 export function SavingsGoalCalculator() {
-  const { hasCalculated, calculate, markReset } = useCalculatorFlow();
+  const { calculate } = useCalculatorFlow();
   const [goalName, setGoalName] = useState(defaults.goalName);
   const [goalAmount, setGoalAmount] = useState(defaults.goalAmount);
   const [alreadySaved, setAlreadySaved] = useState(defaults.alreadySaved);
@@ -38,7 +39,8 @@ export function SavingsGoalCalculator() {
     () => evaluateCalculation(() => calculateSavingsGoal({ goalAmount, alreadySaved, years, annualReturnPercent })),
     [goalAmount, alreadySaved, years, annualReturnPercent],
   );
-  const targetDate = addCalendarMonths(new Date(), result ? Math.round(years * 12) : 0);
+  const today = useToday();
+  const targetDate = today && Number.isFinite(years) ? addCalendarMonths(today, result ? Math.round(years * 12) : 0) : null;
   const whatIfPayment = Math.max(1000, Math.ceil(((result?.monthlyRequired ?? 0) + 100) / 100) * 100);
   const whatIfMonths = result ? monthsToGoal({ goalAmount, alreadySaved, years, annualReturnPercent }, whatIfPayment) : Infinity;
   const returnMessage = percentFieldMessage(annualReturnPercent, 15, "Expected return");
@@ -66,7 +68,7 @@ export function SavingsGoalCalculator() {
           </label>
           <NumberField id="goal" label="Goal amount" prefix="$" value={goalAmount} onChange={setGoalAmount} />
           <NumberField id="saved" label="Already saved" prefix="$" value={alreadySaved} onChange={setAlreadySaved} />
-          <NumberField id="years" label="Years to target" value={years} onChange={setYears} hint={`Target date around ${targetDate.toLocaleString("en-US", { month: "short", year: "numeric" })}`} />
+          <NumberField id="years" label="Years to target" value={years} onChange={setYears} hint={targetDate ? `Target date around ${formatMonthYear(targetDate)}` : undefined} />
           <NumberField
             id="return"
             label="Expected return"
@@ -78,7 +80,6 @@ export function SavingsGoalCalculator() {
             warning={returnMessage.warning}
           />
           <CalculatorActions
-            calculateAriaLabel="Calculate monthly savings needed"
             onCalculate={calculate}
             onReset={() => {
               setGoalName(defaults.goalName);
@@ -86,13 +87,12 @@ export function SavingsGoalCalculator() {
               setAlreadySaved(defaults.alreadySaved);
               setYears(defaults.years);
               setAnnualReturnPercent(defaults.annualReturnPercent);
-              markReset();
             }}
           />
         </div>
       }
       results={
-        !hasCalculated || !result ? (
+        !result ? (
           <EmptyResults slug="savings-goal" labels={["Monthly savings needed", "Target amount", "Investment growth"]} />
         ) : (
           <>
@@ -105,7 +105,7 @@ export function SavingsGoalCalculator() {
               stats={[
                 { label: "Current savings", value: formatMoney(alreadySaved) },
                 { label: "Estimated growth", value: formatMoney(result.interestEarned), tone: result.interestEarned < 0 ? "negative" : "positive" },
-                { label: "Target date", value: targetDate.toLocaleString("en-US", { month: "short", year: "numeric" }) },
+                { label: "Target date", value: formatMonthYear(targetDate) },
                 { label: "Goal", value: formatMoney(goalAmount) },
               ]}
             />
@@ -119,11 +119,11 @@ export function SavingsGoalCalculator() {
         )
       }
       analysis={
-        hasCalculated && result ? (
+        result ? (
           <>
             <ResultDetailSection
               title="Savings timeline"
-              kicker={`Goal date ${targetDate.toLocaleString("en-US", { month: "short", year: "numeric" })}`}
+              kicker={`Goal date ${formatMonthYear(targetDate)}`}
               description="Deposits, modeled growth, and progress toward the goal, including the selected target date."
             >
               <ResultDataTable

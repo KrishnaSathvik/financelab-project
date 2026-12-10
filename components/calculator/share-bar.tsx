@@ -8,8 +8,8 @@ export function ShareBar({ slug, payload }: { slug: string; payload: unknown }) 
   const id = useId();
   const [includeNumbers, setIncludeNumbers] = useState(false);
   const [message, setMessage] = useState("");
-  return <details className="share-action relative" onKeyDown={e => { if(e.key === "Escape") e.currentTarget.open = false; }}>
-    <summary className="flex min-h-11 list-none items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-medium"><Share2 size={16}/>Share</summary>
+  return <details className="share-action relative" onKeyDown={e => { if (e.key === "Escape" && e.currentTarget.open) { e.currentTarget.open = false; e.currentTarget.querySelector("summary")?.focus(); } }}>
+    <summary className="flex min-h-11 list-none items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-medium"><Share2 size={16} aria-hidden="true"/>Share</summary>
     <div className="share-popover absolute right-0 z-20 mt-2 w-[min(18rem,calc(100vw-2rem))] max-w-full rounded-xl border border-border bg-card p-5 shadow-lg">
       <p className="font-semibold">Share this calculation</p>
       <fieldset className="mt-3"><legend className="sr-only">Link contents</legend>

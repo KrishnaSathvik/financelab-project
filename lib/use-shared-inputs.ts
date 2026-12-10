@@ -11,6 +11,9 @@ const choices: Record<string, readonly unknown[]> = {
   taxYear: [2025, 2026],
 };
 
+/** Fields added after share links were first issued; older links may omit them. */
+const optionalSharedKeys = new Set(["sellingCostPercent"]);
+
 export function matchesSharedInput(value: unknown, example: unknown, key: string = ""): boolean {
   if (choices[key] && !choices[key].includes(value)) return false;
   if (typeof example === "number") {
@@ -21,7 +24,7 @@ export function matchesSharedInput(value: unknown, example: unknown, key: string
   if (typeof example === "string") return typeof value === "string" && value.length <= 200;
   if (typeof example === "boolean") return typeof value === "boolean";
   if (Array.isArray(example)) return Array.isArray(value) && value.length <= 100 && value.every(item => example.length > 0 && matchesSharedInput(item, example[0], ""));
-  if (example && typeof example === "object") return !!value && typeof value === "object" && !Array.isArray(value) && Object.entries(example).every(([k,v])=>matchesSharedInput((value as Record<string,unknown>)[k],v,k));
+  if (example && typeof example === "object") return !!value && typeof value === "object" && !Array.isArray(value) && Object.entries(example).every(([k,v])=>{ const item=(value as Record<string,unknown>)[k]; return (item === undefined && optionalSharedKeys.has(k)) || matchesSharedInput(item,v,k); });
   return false;
 }
 

@@ -67,7 +67,8 @@ export function federalIncomeTax(
 }
 
 export function calculateSalary(input: SalaryInput): SalaryResult {
-  assertValid("salary", input);
+  // Only the pay field for the active mode matters; a blank hidden field must not block the result.
+  assertValid("salary", input.mode === "hourly" ? { ...input, annualSalary: undefined } : { ...input, hourlyRate: undefined });
   const tax = getTaxYearData(input.taxYear);
   const totalHours = input.hoursPerWeek * input.weeksPerYear;
   const annualSalary =
@@ -97,7 +98,7 @@ export function calculateSalary(input: SalaryInput): SalaryResult {
   const periods: PayPeriodRow[] = [
     { id: "annual", period: "Annual", gross: annualSalary, tax: totalTax, net: netAnnual, isHourly: false },
     { id: "monthly", period: "Monthly", gross: annualSalary / 12, tax: totalTax / 12, net: netAnnual / 12, isHourly: false },
-    { id: "biweekly", period: "Biweekly", gross: annualSalary / 26, tax: totalTax / 26, net: netAnnual / 26, isHourly: false },
+    { id: "biweekly", period: "Biweekly", gross: annualSalary / (input.weeksPerYear / 2), tax: totalTax / (input.weeksPerYear / 2), net: netAnnual / (input.weeksPerYear / 2), isHourly: false },
     { id: "weekly", period: "Weekly", gross: annualSalary / input.weeksPerYear, tax: totalTax / input.weeksPerYear, net: netAnnual / input.weeksPerYear, isHourly: false },
     { id: "hourly", period: "Hourly", gross: hourlyRate, tax: totalHours > 0 ? totalTax / totalHours : 0, net: netHourly, isHourly: true },
   ];

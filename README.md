@@ -41,7 +41,7 @@ npm run build
 
 Set `NEXT_PUBLIC_SITE_URL` to `https://moneybasis.app` so sitemap, robots, Open Graph and JSON-LD URLs match production.
 
-Set `NEXT_PUBLIC_GA_ID` to the Google Analytics 4 measurement ID (`G-5S6MBPSWG6` by default). Leave it empty to disable the tag.
+Google Analytics 4 (`G-5S6MBPSWG6`) loads only on Vercel production builds, so local runs and preview deployments don't report. To report from another host, set `NEXT_PUBLIC_GA_ID`; set it to an empty value to disable analytics. Analytics cookies are off by default for EEA/UK/Swiss visitors and for browsers that send Global Privacy Control (Google Consent Mode).
 
 ## Privacy
 

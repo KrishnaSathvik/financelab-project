@@ -15,7 +15,3 @@ export function percentFieldMessage(value: number, high = 30, label = "This valu
   return {};
 }
 
-export function nonNegativeMessage(value: number, label: string) {
-  if (value < 0) return { error: `${label} must be 0 or higher.` };
-  return {};
-}

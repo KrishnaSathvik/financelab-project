@@ -16,7 +16,8 @@ import { ResultDataTable, ResultDetailSection, YearSelector, moneyCell } from "@
 import { useSharedInputs } from "@/lib/use-shared-inputs";
 import { ShareBar } from "@/components/calculator/share-bar";
 import { useCalculatorFlow } from "@/components/calculator/use-flow";
-import { NumberField } from "@/components/inputs/fields";
+import { formatMonthYear, useToday } from "@/lib/use-today";
+import { NumberInput, NumberField } from "@/components/inputs/fields";
 import { SegmentedControl } from "@/components/inputs/segmented";
 import { EmptyResults, HeroResult } from "@/components/results/stats";
 import { calculators } from "@/lib/calculators/catalog";
@@ -42,24 +43,23 @@ const debtFallback: SavedDebts = {
   method: "snowball",
 };
 
+const emptyDraft = { name: "", balance: Number.NaN, rate: Number.NaN, minimumPayment: Number.NaN };
+
 export function DebtSnowballCalculator() {
-  const { hasCalculated, calculate, markReset } = useCalculatorFlow();
+  const { calculate } = useCalculatorFlow();
   const { value, update, save, clear, saved } = useDeviceRecord(
     "debt-snowball",
     debtFallback,
   );
   const { monthlyBudget, debts, method } = value;
-  const [draft, setDraft] = useState({
-    name: "",
-    balance: 0,
-    rate: 0,
-    minimumPayment: 0,
-  });
+  const [draft, setDraft] = useState(emptyDraft);
+  const [draftError, setDraftError] = useState<string | null>(null);
   const { result, error } = useMemo(
     () => evaluateCalculation(() => calculateDebtSnowball({ monthlyBudget, debts, method })),
     [monthlyBudget, debts, method],
   );
-  const payoffDate = addCalendarMonths(new Date(), Number.isFinite(result?.months) ? result!.months : 0);
+  const today = useToday();
+  const payoffDate = today && addCalendarMonths(today, Number.isFinite(result?.months) ? result!.months : 0);
 
   useSharedInputs({ monthlyBudget, debts, method }, (shared) => { update(shared); });
 
@@ -88,6 +88,7 @@ export function DebtSnowballCalculator() {
           <div>
             <p className="mb-2 text-sm font-medium">Method</p>
             <SegmentedControl
+              label="Payoff method"
               value={method}
               onChange={(next) => update({ ...value, method: next })}
               options={[
@@ -128,19 +129,16 @@ export function DebtSnowballCalculator() {
                 ).map(([field, label]) => (
                   <label key={field}>
                     <span>{label}</span>
-                    <input
-                      type="number"
-                      min="0"
-                      step="any"
-                      aria-label={`${debt.name} ${label}`}
-                      value={Number.isFinite(debt[field]) ? debt[field] : ""}
-                      onChange={(e) =>
+                    <NumberInput
+                      step={field === "rate" ? "0.01" : "1"}
+                      aria-label={`${debt.name || "Debt"} ${label}`}
+                      invalid={!Number.isFinite(debt[field])}
+                      value={debt[field]}
+                      onChange={(next) =>
                         update({
                           ...value,
                           debts: debts.map((x) =>
-                            x.id === debt.id
-                              ? { ...x, [field]: e.target.value.trim() === "" ? Number.NaN : Number(e.target.value) }
-                              : x,
+                            x.id === debt.id ? { ...x, [field]: next } : x,
                           ),
                         })
                       }
@@ -149,7 +147,7 @@ export function DebtSnowballCalculator() {
                 ))}
                 <button
                   type="button"
-                  aria-label={`Remove ${debt.name}`}
+                  aria-label={`Remove ${debt.name || "debt"}`}
                   onClick={() =>
                     update({
                       ...value,
@@ -158,97 +156,93 @@ export function DebtSnowballCalculator() {
                   }
                   className="debt-remove"
                 >
-                  <X size={16} />
+                  <X size={16} aria-hidden="true" />
                 </button>
               </div>
             ))}
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <input
-              placeholder="Debt name"
-              aria-label="New debt debt name"
-              value={draft.name}
-              onChange={(event) =>
-                setDraft({ ...draft, name: event.target.value })
-              }
-              className="h-12 rounded-xl border border-border bg-card px-3 text-base"
-            />
-            <input
-              type="number"
-              placeholder="Balance"
-              aria-label="New debt balance"
-              value={draft.balance || ""}
-              onChange={(event) =>
-                setDraft({ ...draft, balance: Number(event.target.value) || 0 })
-              }
-              className="h-12 rounded-xl border border-border bg-card px-3 text-base"
-            />
-            <input
-              type="number"
-              placeholder="APR %"
-              aria-label="New debt apr %"
-              step="0.1"
-              value={draft.rate || ""}
-              onChange={(event) =>
-                setDraft({ ...draft, rate: Number(event.target.value) || 0 })
-              }
-              className="h-12 rounded-xl border border-border bg-card px-3 text-base"
-            />
-            <input
-              type="number"
-              placeholder="Minimum payment"
-              aria-label="New debt minimum payment"
-              value={draft.minimumPayment || ""}
-              onChange={(event) =>
-                setDraft({
-                  ...draft,
-                  minimumPayment: Number(event.target.value) || 0,
-                })
-              }
-              className="h-12 rounded-xl border border-border bg-card px-3 text-base"
-            />
-          </div>
-          <button
-            type="button"
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-border text-sm font-semibold"
-            onClick={() => {
-              if (draft.balance <= 0) return;
-              update({
-                ...value,
-                debts: [
-                  ...debts,
-                  {
-                    id: crypto.randomUUID(),
-                    name: draft.name.trim() || "Debt",
-                    balance: draft.balance,
-                    rate: draft.rate,
-                    minimumPayment:
-                      draft.minimumPayment ||
-                      Math.max(25, Math.round(draft.balance * 0.02)),
-                  },
-                ],
-              });
-              setDraft({ name: "", balance: 0, rate: 0, minimumPayment: 0 });
-            }}
-          >
-            <Plus className="h-4 w-4" />
-            Add another debt
-          </button>
+          <fieldset className="space-y-2">
+            <legend className="mb-1 text-sm font-semibold">Add a debt</legend>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <input
+                placeholder="Debt name"
+                aria-label="New debt name"
+                value={draft.name}
+                onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+                className="field-control h-12 rounded-xl border border-border bg-card px-3 text-base"
+              />
+              {(
+                [
+                  ["balance", "Balance", "1"],
+                  ["rate", "APR %", "0.01"],
+                  ["minimumPayment", "Minimum payment", "1"],
+                ] as const
+              ).map(([field, label, step]) => (
+                <NumberInput
+                  key={field}
+                  step={step}
+                  placeholder={label}
+                  aria-label={`New debt ${label}`}
+                  value={draft[field]}
+                  invalid={field === "balance" && !!draftError}
+                  describedBy={field === "balance" && draftError ? "new-debt-error" : undefined}
+                  onChange={(next) => {
+                    setDraft({ ...draft, [field]: next });
+                    setDraftError(null);
+                  }}
+                  className="field-control h-12 rounded-xl border border-border bg-card px-3 text-base"
+                />
+              ))}
+            </div>
+            {draftError ? <p id="new-debt-error" role="alert" className="text-sm text-negative">{draftError}</p> : null}
+            <button
+              type="button"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-border text-sm font-semibold hover:bg-surface"
+              onClick={() => {
+                const balance = Number.isFinite(draft.balance) ? draft.balance : 0;
+                const rate = Number.isFinite(draft.rate) ? draft.rate : 0;
+                const minimum = Number.isFinite(draft.minimumPayment) ? draft.minimumPayment : 0;
+                if (balance <= 0) {
+                  setDraftError("Enter a balance greater than $0 to add this debt.");
+                  return;
+                }
+                if (rate < 0 || rate > 100 || minimum < 0) {
+                  setDraftError("Enter an APR between 0% and 100% and a minimum payment of $0 or more.");
+                  return;
+                }
+                update({
+                  ...value,
+                  debts: [
+                    ...debts,
+                    {
+                      id: crypto.randomUUID(),
+                      name: draft.name.trim() || `Debt ${debts.length + 1}`,
+                      balance,
+                      rate,
+                      minimumPayment: minimum || Math.max(25, Math.round(balance * 0.02)),
+                    },
+                  ],
+                });
+                setDraft(emptyDraft);
+              }}
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Add debt
+            </button>
+          </fieldset>
           <CalculatorActions
             confirmReset
-            calculateAriaLabel="Calculate debt snowball payoff plan"
             onCalculate={calculate}
             onReset={() => {
               update(debtFallback);
               setDraft({ name: "", balance: 0, rate: 0, minimumPayment: 0 });
-              markReset();
             }}
           />
           <DeviceSaveBar saved={saved} onSave={save} onClear={clear} />
         </div>
       }
       results={
-        !hasCalculated || !result ? (
+        !result ? (
           <EmptyResults slug="debt-snowball"
             labels={["Debt-free date", "Total debt", "Interest paid"]}
           />
@@ -257,26 +251,28 @@ export function DebtSnowballCalculator() {
             <HeroResult
               label="Debt free in"
               value={
-                result.budgetTooLow
-                  ? "Beyond 50-year horizon"
-                  : formatDurationLong(result.months)
+                result.status === "non-amortizing"
+                  ? "Never at this budget"
+                  : result.budgetTooLow
+                    ? "More than 50 years"
+                    : formatDurationLong(result.months)
               }
               note={
-                result.budgetTooLow
-                  ? "Debt remains after 600 months. Interest and balances shown cover only that period; increase your budget or review the rates."
-                  : `Payoff date ${payoffDate.toLocaleString("en-US", { month: "short", year: "numeric" })}`
+                result.status === "non-amortizing"
+                  ? `These debts add about ${formatMoney(result.startingMonthlyInterest)} of interest a month, which is more than your ${formatMoney(monthlyBudget)} budget, so the balances grow. Raise the budget above ${formatMoney(result.startingMonthlyInterest)} to start paying them down.`
+                  : result.budgetTooLow
+                    ? "Debt remains after 50 years at this budget. Increase your monthly budget or review the rates."
+                    : `Payoff date ${formatMonthYear(payoffDate)}`
               }
               stats={[
                 { label: "Selected method", value: method === "snowball" ? "Snowball" : "Avalanche" },
                 {
                   label: "Starting debt",
                   value: formatMoney(result.totalDebt),
-                  tone: "negative",
                 },
                 {
                   label: "Interest paid",
-                  value: formatMoney(result.totalInterest),
-                  tone: "negative",
+                  value: result.budgetTooLow ? "—" : formatMoney(result.totalInterest),
                 },
                 {
                   label: "Monthly budget",
@@ -284,7 +280,7 @@ export function DebtSnowballCalculator() {
                 },
               ]}
             />
-            {result.series.length > 0 ? (
+            {result.series.length > 1 && !result.budgetTooLow ? (
               <InteractiveChart model={chartModel!} />
             ) : null}
             <ResultDetailSection
@@ -303,7 +299,7 @@ export function DebtSnowballCalculator() {
         )
       }
       analysis={
-        hasCalculated && result && result.series.length > 1 ? (
+        result && result.series.length > 1 ? (
           <ResultDetailSection
             title="Monthly remaining balances"
             description="Inspect remaining total debt by year without dumping the full ledger into the summary."

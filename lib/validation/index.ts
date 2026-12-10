@@ -20,7 +20,7 @@ const schemas: Record<Model, Record<string, Rule>> = {
   retirement: { currentAge: horizon, retirementAge: horizon, currentSavings: money, monthlyContribution: money, annualReturnPercent: growth, monthlyNeed: money, inflationPercent: optionalGrowth, contributionIncreasePercent: optionalGrowth, withdrawalRatePercent: { ...rate, optional: true }, lifeExpectancy: { min: 0, max: 120, months: true, optional: true } },
   'savings-goal': { goalAmount: money, alreadySaved: money, years: term, annualReturnPercent: growth },
   debt: { monthlyBudget: money, method: { optional: true, choices: ['snowball', 'avalanche'] } },
-  'rent-buy': { homePrice: money, downPaymentPercent: rate, mortgageRatePercent: rate, monthlyRent: money, appreciationPercent: growth, investmentReturnPercent: growth, rentIncreasePercent: growth, loanTermYears: { ...term, optional: true }, annualPropertyTax: optionalMoney, annualInsurance: optionalMoney, annualMaintenance: optionalMoney, closingCostPercent: { ...rate, optional: true }, monthlyRenterInsurance: optionalMoney, yearsToStay: { ...horizon, optional: true } },
+  'rent-buy': { homePrice: money, downPaymentPercent: rate, mortgageRatePercent: rate, monthlyRent: money, appreciationPercent: growth, investmentReturnPercent: growth, rentIncreasePercent: growth, loanTermYears: { ...term, optional: true }, annualPropertyTax: optionalMoney, annualInsurance: optionalMoney, annualMaintenance: optionalMoney, closingCostPercent: { ...rate, optional: true }, sellingCostPercent: { ...rate, optional: true }, monthlyRenterInsurance: optionalMoney, yearsToStay: { ...horizon, optional: true } },
 };
 export function validate(model: Model, value: unknown): ValidationResult {
   const errors: FieldError[] = [];

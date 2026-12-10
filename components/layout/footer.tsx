@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { SITE_NAME } from "@/lib/site";
+import { CurrentYear } from "@/components/layout/current-year";
 
 export function Footer() {
   return (
@@ -16,7 +17,7 @@ export function Footer() {
             ))}
           </nav>
         </div>
-        <p className="mt-4 text-sm leading-6 text-muted">© {new Date().getFullYear()} {SITE_NAME}. Educational estimates, not financial advice.</p>
+        <p className="mt-4 text-sm leading-6 text-muted">© <CurrentYear fallback={new Date().getFullYear()} /> {SITE_NAME}. Educational estimates, not financial advice.</p>
       </div>
     </footer>
   );

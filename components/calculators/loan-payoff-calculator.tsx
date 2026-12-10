@@ -14,6 +14,7 @@ import { PeriodModeToggle, ResultDataTable, ResultDetailSection, YearSelector, m
 import { useSharedInputs } from "@/lib/use-shared-inputs";
 import { ShareBar } from "@/components/calculator/share-bar";
 import { useCalculatorFlow } from "@/components/calculator/use-flow";
+import { formatMonthYear, useToday } from "@/lib/use-today";
 import { NumberField } from "@/components/inputs/fields";
 import { EmptyResults, HeroResult } from "@/components/results/stats";
 import { calculators } from "@/lib/calculators/catalog";
@@ -35,7 +36,7 @@ const defaults = {
 };
 
 export function LoanPayoffCalculator() {
-  const { hasCalculated, calculate, markReset } = useCalculatorFlow();
+  const { calculate } = useCalculatorFlow();
   const [balance, setBalance] = useState(defaults.balance);
   const [annualRatePercent, setAnnualRatePercent] = useState(
     defaults.annualRatePercent,
@@ -64,7 +65,8 @@ export function LoanPayoffCalculator() {
       startMonth,
     ],
   );
-  const payoffDate = addCalendarMonths(new Date(), Number.isFinite(result?.accelerated.months) ? result!.accelerated.months : 0);
+  const today = useToday();
+  const payoffDate = today && addCalendarMonths(today, Number.isFinite(result?.accelerated.months) ? result!.accelerated.months : 0);
   const rateMessage = rateFieldMessage(annualRatePercent, 30);
 
   useSharedInputs({
@@ -154,7 +156,6 @@ export function LoanPayoffCalculator() {
             </>
           ) : null}
           <CalculatorActions
-            calculateAriaLabel="Calculate loan payoff"
             onCalculate={calculate}
             onReset={() => {
               setBalance(defaults.balance);
@@ -163,13 +164,12 @@ export function LoanPayoffCalculator() {
               setExtraPayment(defaults.extraPayment);
               setOneTimeExtra(defaults.oneTimeExtra);
               setStartMonth(defaults.startMonth);
-              markReset();
             }}
           />
         </div>
       }
       results={
-        !hasCalculated || !result ? (
+        !result ? (
           <EmptyResults slug="loan-payoff"
             labels={["Payoff time", "Interest saved", "New payoff date"]}
           />
@@ -179,7 +179,7 @@ export function LoanPayoffCalculator() {
               label="Estimated debt-free"
               value={
                 Number.isFinite(result.accelerated.months)
-                  ? payoffDate.toLocaleDateString("en-US", { month: "long", year: "numeric" })
+                  ? formatMonthYear(payoffDate, "long")
                   : "—"
               }
               note={
@@ -214,7 +214,9 @@ export function LoanPayoffCalculator() {
                   label: "Time saved",
                   value: Number.isFinite(result.monthsSaved)
                     ? formatDurationMonths(result.monthsSaved)
-                    : "—",
+                    : result.standard.status !== "paid-off" && result.accelerated.status === "paid-off"
+                      ? "Standard plan never pays off"
+                      : "—",
                   tone: "positive",
                 },
               ]}
@@ -246,10 +248,7 @@ export function LoanPayoffCalculator() {
             {Number.isFinite(result.accelerated.months) ? (
               <p className="text-sm text-muted">
                 Estimated payoff:{" "}
-                {payoffDate.toLocaleDateString("en-US", {
-                  month: "long",
-                  year: "numeric",
-                })} (assuming payments begin next month)
+                {formatMonthYear(payoffDate, "long")} (assuming payments begin next month)
               </p>
             ) : null}
             <InteractiveChart model={chartModel!} />
@@ -257,7 +256,7 @@ export function LoanPayoffCalculator() {
         )
       }
       analysis={
-        hasCalculated && result ? (
+        result ? (
           <>
             <ResultDetailSection
               title="Payoff schedule"

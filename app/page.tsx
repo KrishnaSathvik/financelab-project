@@ -1,34 +1,14 @@
 import { PageHero } from "@/components/layout/page-hero";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Eye, LineChart, Scale } from "lucide-react";
 import { CalculatorCard } from "@/components/brand/calculator-card";
 import { HeroIllustration } from "@/components/brand/hero-illustration";
 import { JsonLd } from "@/components/seo/json-ld";
-import { calculators } from "@/lib/calculators/catalog";
+import { calculatorCategories, calculators } from "@/lib/calculators/catalog";
 import { webApplicationJsonLd } from "@/lib/seo";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/site";
-import { MortgageDemo } from "@/components/brand/mortgage-demo";
 import { LearningCard } from "@/components/brand/learning-card";
 import { guideList } from "@/lib/guides/catalog";
-
-const whyCards = [
-  {
-    icon: Eye,
-    title: "Clear result",
-    body: "Start with the number you came for.",
-  },
-  {
-    icon: LineChart,
-    title: "Visual context",
-    body: "See how the result changes over time.",
-  },
-  {
-    icon: Scale,
-    title: "Compare scenarios",
-    body: "Change your inputs to see what makes a difference.",
-  },
-];
 
 export const metadata: Metadata = {
   title: { absolute: SITE_TITLE },
@@ -42,15 +22,9 @@ export const metadata: Metadata = {
   },
 };
 
+const featuredGuides = ["mortgage-amortization", "gross-vs-net-pay", "compound-interest"];
+
 export default function HomePage() {
-  const featured = [
-    "mortgage",
-    "compound-interest",
-    "retirement",
-    "budget",
-    "debt-snowball",
-    "rent-vs-buy",
-  ] as const;
   return (
     <div className="site-container pb-16">
       <JsonLd data={webApplicationJsonLd()} />
@@ -61,10 +35,10 @@ export default function HomePage() {
         illustration={<HeroIllustration />}
       >
         <Link href="#tools" className="text-[17px] font-semibold text-foreground">
-          See the tools →
+          See all tools <span aria-hidden="true">→</span>
         </Link>
         <Link href="/how-it-works" className="text-[17px] font-medium text-muted">
-          How it works →
+          How it works <span aria-hidden="true">→</span>
         </Link>
       </PageHero>
       <ul className="trust-grid">
@@ -73,50 +47,28 @@ export default function HomePage() {
         <li>Calculations stay in your browser</li>
         <li>Formulas you can inspect</li>
       </ul>
-      <section id="tools" className="home-section">
-        <h2 className="section-title">Tools for everyday money decisions</h2>
-        <div className="tools-grid">
-          {featured.map((slug) => (
+      <section id="tools" className="home-section scroll-mt-24" aria-labelledby="tools-title">
+        <h2 id="tools-title" className="section-title">All 10 calculators</h2>
+        <div className="tools-grid tools-grid-home">
+          {calculatorCategories.flatMap((category) => category.slugs).map((slug) => (
             <CalculatorCard key={slug} calculator={calculators[slug]} />
           ))}
         </div>
-        <Link
-          href="/calculators"
-          className="mt-7 inline-block font-semibold text-foreground"
-        >
-          View all 10 calculators →
-        </Link>
-      </section>
-      <section className="home-section">
-        <h2 className="section-title">Built into every calculation</h2>
-        <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {whyCards.map((item) => (
-            <div key={item.title}>
-              <item.icon className="mb-4 h-6 w-6 text-foreground" />
-              <h3 className="font-semibold">{item.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-muted">{item.body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-      <section className="home-section">
-        <h2 className="section-title">
-          See what changes your mortgage payment.
-        </h2>
-        <p className="mt-3 text-muted">
-          Slide to explore, or type an exact value. Compare monthly payments
-          and total interest as you go.
-        </p>
-        <MortgageDemo />
       </section>
 
-      <section className="home-section">
-        <h2 className="section-title">Learn the numbers</h2>
+      <section className="home-section" aria-labelledby="learn-title">
+        <h2 id="learn-title" className="section-title">Learn the numbers</h2>
         <div className="learning-grid mt-7">
-          {["mortgage-amortization", "gross-vs-net-pay", "compound-interest"].map(slug => guideList.find(g => g.slug === slug)!).map((g) => (
-            <LearningCard key={g.slug} guide={g} />
-          ))}
+          {featuredGuides
+            .map((slug) => guideList.find((guide) => guide.slug === slug))
+            .filter((guide) => guide !== undefined)
+            .map((guide) => (
+              <LearningCard key={guide.slug} guide={guide} />
+            ))}
         </div>
+        <Link href="/guides" className="mt-7 inline-block font-semibold text-foreground">
+          View all guides <span aria-hidden="true">→</span>
+        </Link>
       </section>
     </div>
   );

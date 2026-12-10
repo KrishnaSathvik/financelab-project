@@ -15,8 +15,8 @@ const details: Record<string, string> = {
 };
 
 async function calculate(page: Page) {
-  await page.getByRole('button', { name: /^Calculate/ }).click();
-  await expect(page.getByRole('region', { name: 'Calculation results' })).not.toContainText('Your estimate will appear here');
+  await expect(page.locator('.calculator-summary')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Calculation results' })).not.toContainText('Check your inputs');
 }
 
 test('mortgage exposes chart data, schedule preview and year paging', async ({ page }) => {

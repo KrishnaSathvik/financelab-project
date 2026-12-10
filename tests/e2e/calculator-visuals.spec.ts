@@ -10,7 +10,7 @@ const cases = [
   {slug:'loan-payoff', input:'#balance', value:'30000', initial:'$25,000'},
   {slug:'debt-snowball', input:'#budget', value:'900', initial:'$18,700'},
   {slug:'net-worth', input:'input[aria-label="Checking & savings value"]', value:'15000', initial:'$150,000'},
-  {slug:'rent-vs-buy', input:'#price', value:'450000', initial:'$80,000'},
+  {slug:'rent-vs-buy', input:'#price', value:'450000', initial:'$56,000'},
 ];
 const out='output/playwright/calculator-visuals-v1';
 test.use({ hasTouch: true });
@@ -19,12 +19,10 @@ for (const item of cases) test(`${item.slug}: inspect, update, touch, responsive
   page.on('pageerror',e=>errors.push(e.message));
   await page.setViewportSize({width:1440,height:1000});
   await page.goto(`/calculators/${item.slug}`);
-  await expect(page.locator('.empty-results')).toBeVisible();
-  await page.locator('.calculator-workspace').screenshot({path:`${out}/${item.slug}-empty-desktop.png`,style:'header.sticky { visibility: hidden; }'});
-  await page.setViewportSize({width:390,height:1000});
-  await page.locator('.empty-results').screenshot({path:`${out}/${item.slug}-empty-mobile.png`,style:'header.sticky { visibility: hidden; }'});
-  await page.setViewportSize({width:1440,height:1000});
-  await page.getByRole('button', { name: /^Calculate/ }).click();
+  // Results render straight away from the default inputs: there is no empty state to pass through.
+  await expect(page.locator('.empty-results')).toHaveCount(0);
+  await page.locator('.calculator-workspace').screenshot({path:`${out}/${item.slug}-default-desktop.png`,style:'header.sticky { visibility: hidden; }'});
+  await expect(page.locator('.calculator-summary')).toBeVisible();
   const chart=page.locator('.interactive-chart').first();
   const canvas=chart.locator('canvas');
   const stage=chart.locator('.chart-stage');
@@ -97,12 +95,12 @@ for (const item of cases) test(`${item.slug}: inspect, update, touch, responsive
     await chart.screenshot({path:`${out}/${item.slug}-alternate-mobile.png`,style:'header.sticky { visibility: hidden; }'});
   }
   if(item.slug==='net-worth') {
-    await page.getByRole('button',{name:'Project',exact:true}).click();
+    await page.getByRole('radio',{name:'Project',exact:true}).click();
     await expect(page.getByRole('region',{name:'Projected net worth',exact:true}).locator('canvas')).toBeVisible();
     await page.getByRole('region',{name:'Projected net worth',exact:true}).screenshot({path:`${out}/net-worth-projection-mobile.png`,style:'header.sticky { visibility: hidden; }'});
   }
   if(item.slug==='debt-snowball') {
-    await page.getByRole('button',{name:'Avalanche',exact:true}).click();
+    await page.getByRole('radio',{name:'Avalanche',exact:true}).click();
     await expect(page.locator('.payoff-timeline')).toContainText('Credit Card');
     await expect(page.locator('.payoff-timeline')).toContainText('Starting balance');
     await page.locator('#results').screenshot({path:`${out}/debt-snowball-avalanche-mobile.png`,style:'header.sticky { visibility: hidden; }'});

@@ -11,11 +11,10 @@ import { useSharedInputs } from "@/lib/use-shared-inputs";
 import { ShareBar } from "@/components/calculator/share-bar";
 import { useCalculatorFlow } from "@/components/calculator/use-flow";
 import { NumberField, SelectField } from "@/components/inputs/fields";
-import { SegmentedControl } from "@/components/inputs/segmented";
 import { EmptyResults, HeroResult } from "@/components/results/stats";
 import { calculators } from "@/lib/calculators/catalog";
 import { calculateMortgage } from "@/lib/calculators/mortgage";
-import { downloadCsv, formatMoney, formatPercent } from "@/lib/format";
+import { downloadCsv, formatMoney } from "@/lib/format";
 import { rateFieldMessage } from "@/lib/validation";
 
 const defaults = {
@@ -31,11 +30,10 @@ const defaults = {
 };
 
 export function MortgageCalculator() {
-  const { hasCalculated, calculate, markReset } = useCalculatorFlow();
+  const { calculate } = useCalculatorFlow();
   const [scheduleMode, setScheduleMode] = useState<"yearly" | "monthly">("yearly");
   const [scheduleYear, setScheduleYear] = useState(1);
   const [focusLabel, setFocusLabel] = useState<string | null>(null);
-  const [tab, setTab] = useState<"basic" | "fees">("basic");
   const [homePrice, setHomePrice] = useState(defaults.homePrice);
   const [downPayment, setDownPayment] = useState(defaults.downPayment);
   const [downPercent, setDownPercent] = useState(defaults.downPercent);
@@ -61,6 +59,12 @@ export function MortgageCalculator() {
     [homePrice, downPayment, annualRatePercent, termYears, annualPropertyTax, annualInsurance, monthlyHoa, monthlyPmi],
   );
   const rateMessage = rateFieldMessage(annualRatePercent);
+  // Typical PMI is roughly 0.3%–1.5% of the loan amount per year.
+  const loanAmount = homePrice - downPayment;
+  const pmiRange =
+    monthlyPmi === 0 && homePrice > 0 && loanAmount > 0 && downPayment / homePrice < 0.2
+      ? { low: (loanAmount * 0.003) / 12, high: (loanAmount * 0.015) / 12 }
+      : null;
 
   useSharedInputs({ homePrice, downPayment, annualRatePercent, termYears, annualPropertyTax, annualInsurance, monthlyHoa, monthlyPmi }, (shared) => { setHomePrice(shared.homePrice); setDownPayment(shared.downPayment); setAnnualRatePercent(shared.annualRatePercent); setTermYears(shared.termYears); setAnnualPropertyTax(shared.annualPropertyTax); setAnnualInsurance(shared.annualInsurance); setMonthlyHoa(shared.monthlyHoa); setMonthlyPmi(shared.monthlyPmi); setDownPercent(shared.homePrice > 0 ? shared.downPayment / shared.homePrice * 100 : 0); });
 
@@ -78,16 +82,6 @@ export function MortgageCalculator() {
       formTitle="Mortgage details"
       inputs={
         <div className="space-y-4">
-          <SegmentedControl
-            value={tab}
-            onChange={setTab}
-            options={[
-              { value: "basic", label: "Basic" },
-              { value: "fees", label: "Taxes & Fees" },
-            ]}
-          />
-          {tab === "basic" ? (
-            <>
               <NumberField
                 id="home-price"
                 label="Home price"
@@ -141,20 +135,24 @@ export function MortgageCalculator() {
                   { value: "10", label: "10 years" },
                 ]}
               />
-            </>
-          ) : (
-            <>
-              <NumberField id="tax" label="Property tax (annual)" prefix="$" value={annualPropertyTax} onChange={setAnnualPropertyTax} />
-              <NumberField id="ins" label="Home insurance (annual)" prefix="$" value={annualInsurance} onChange={setAnnualInsurance} />
-              <NumberField id="hoa" label="HOA" prefix="$" value={monthlyHoa} onChange={setMonthlyHoa} hint="Monthly" />
-              <NumberField id="pmi" label="PMI" prefix="$" value={monthlyPmi} onChange={setMonthlyPmi} hint="Monthly. Often required below 20% down." />
-            </>
-          )}
+          <fieldset className="space-y-4 border-t border-border pt-5">
+            <legend className="float-left mb-1 w-full text-sm font-semibold">Taxes, insurance &amp; fees <span className="font-normal text-muted">(optional)</span></legend>
+            <NumberField id="tax" label="Property tax (annual)" prefix="$" value={annualPropertyTax} onChange={setAnnualPropertyTax} />
+            <NumberField id="ins" label="Home insurance (annual)" prefix="$" value={annualInsurance} onChange={setAnnualInsurance} />
+            <NumberField id="hoa" label="HOA (monthly)" prefix="$" value={monthlyHoa} onChange={setMonthlyHoa} />
+            <NumberField
+              id="pmi"
+              label="PMI (monthly)"
+              prefix="$"
+              value={monthlyPmi}
+              onChange={setMonthlyPmi}
+              hint={pmiRange ? undefined : "Usually required when the down payment is under 20%."}
+              warning={pmiRange ? `Under 20% down, lenders usually charge PMI — roughly ${formatMoney(pmiRange.low)}–${formatMoney(pmiRange.high)}/month for this loan.` : undefined}
+            />
+          </fieldset>
           <CalculatorActions
-            calculateAriaLabel="Calculate mortgage payment"
             onCalculate={calculate}
             onReset={() => {
-              setTab("basic");
               setHomePrice(defaults.homePrice);
               setDownPayment(defaults.downPayment);
               setDownPercent(defaults.downPercent);
@@ -164,55 +162,64 @@ export function MortgageCalculator() {
               setAnnualInsurance(defaults.annualInsurance);
               setMonthlyHoa(defaults.monthlyHoa);
               setMonthlyPmi(defaults.monthlyPmi);
-              markReset();
             }}
           />
         </div>
       }
       results={
-        !hasCalculated || !result ? (
-          <EmptyResults slug="mortgage" labels={["Monthly payment", "Total interest", "Total cost"]} />
-        ) : result ? (
+        !result ? (
+          <EmptyResults slug="mortgage" />
+        ) : (
           <>
             <HeroResult
-              label="Monthly principal & interest"
-              value={formatMoney(result.monthlyPrincipalAndInterest)}
+              label="Estimated monthly payment"
+              value={formatMoney(result.estimatedMonthlyCost)}
               unit="/month"
-              note={result.status === "no-loan" ? "All-cash purchase: no mortgage payment. Entered taxes and fees remain separate." : "Your estimated principal and interest payment."}
+              note={
+                result.status === "no-loan"
+                  ? "All-cash purchase: no mortgage payment. Only entered taxes and fees are included."
+                  : result.hasExtraCosts
+                    ? `Principal & interest ${formatMoney(result.monthlyPrincipalAndInterest)} plus ${formatMoney(result.estimatedMonthlyCost - result.monthlyPrincipalAndInterest)} in taxes, insurance and fees.`
+                    : "Principal and interest only. Add property tax, insurance and fees for a fuller estimate."
+              }
               stats={[
                 { label: "Loan amount", value: formatMoney(result.loanAmount) },
-                { label: "Down payment", value: formatMoney(downPayment) },
-                { label: "Total interest", value: formatMoney(result.totalInterest), tone: "negative" },
+                { label: "Principal & interest", value: formatMoney(result.monthlyPrincipalAndInterest) },
+                { label: "Total interest", value: formatMoney(result.totalInterest) },
                 { label: "Total principal + interest", value: formatMoney(result.totalCost) },
               ]}
             />
             {result.hasExtraCosts ? (
               <div className="rounded-2xl border border-border bg-card p-5 text-sm shadow-[var(--shadow)]">
-                <p className="font-semibold">Estimated monthly cost</p>
+                <p className="font-semibold">Monthly payment breakdown</p>
                 <dl className="mt-3 space-y-2">
-                  <div className="flex justify-between"><dt>Principal + Interest</dt><dd>{formatMoney(result.monthlyPrincipalAndInterest)}</dd></div>
-                  <div className="flex justify-between"><dt>Property tax</dt><dd>{formatMoney(result.monthlyPropertyTax)}</dd></div>
-                  <div className="flex justify-between"><dt>Insurance</dt><dd>{formatMoney(result.monthlyInsurance)}</dd></div>
-                  <div className="flex justify-between"><dt>HOA</dt><dd>{formatMoney(result.monthlyHoa)}</dd></div>
-                  <div className="flex justify-between"><dt>PMI</dt><dd>{formatMoney(result.monthlyPmi)}</dd></div>
-                  <div className="flex justify-between border-t border-border pt-2 font-semibold">
-                    <dt>Estimated monthly cost</dt>
-                    <dd>{formatMoney(result.estimatedMonthlyCost)}</dd>
-                  </div>
+                  {[
+                    ["Principal & interest", result.monthlyPrincipalAndInterest],
+                    ["Property tax", result.monthlyPropertyTax],
+                    ["Insurance", result.monthlyInsurance],
+                    ["HOA", result.monthlyHoa],
+                    ["PMI", result.monthlyPmi],
+                  ]
+                    .filter(([, value]) => Number(value) > 0)
+                    .map(([label, value]) => (
+                      <div key={label} className="flex justify-between"><dt>{label}</dt><dd className="tabular-nums">{formatMoney(Number(value))}</dd></div>
+                    ))}
                 </dl>
               </div>
             ) : null}
-            <p className="text-sm text-muted">
-              Down payment is {formatPercent(result.downPaymentPercent, 0)} of the home price.
-            </p>
-            <InteractiveChart model={chartModel!} highlightLabel={focusLabel} onHighlight={setFocusLabel} />
+            {pmiRange ? (
+              <p className="rounded-xl border border-border bg-card p-4 text-sm leading-6 text-muted">
+                Your down payment is under 20%, so a lender will likely add PMI of about {formatMoney(pmiRange.low)}–{formatMoney(pmiRange.high)} a month. Enter a quote in the PMI field to include it.
+              </p>
+            ) : null}
+            {result.status === "amortizing" ? (
+              <InteractiveChart model={chartModel!} highlightLabel={focusLabel} onHighlight={setFocusLabel} />
+            ) : null}
           </>
-        ) : (
-          <HeroResult label="Monthly principal & interest" value="—" note="Enter a home price greater than the down payment." />
         )
       }
       analysis={
-        hasCalculated && result ? (
+        result ? (
           <>
             {result.years.length ? (
             <ResultDetailSection

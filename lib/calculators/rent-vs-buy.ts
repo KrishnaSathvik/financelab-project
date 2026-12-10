@@ -14,6 +14,8 @@ export type RentVsBuyInput = {
   annualInsurance?: number;
   annualMaintenance?: number;
   closingCostPercent?: number;
+  /** Cost of selling the home (agent fees, transfer taxes), % of sale price. Defaults to 0. */
+  sellingCostPercent?: number;
   monthlyRenterInsurance?: number;
   yearsToStay?: number;
 };
@@ -28,6 +30,7 @@ export type RentVsBuyResult = {
   monthlyMortgage: number;
   downPayment: number;
   closingCosts: number;
+  sellingCostsAtHorizon: number;
   breakevenYear: number | null;
   yearsToStay: number;
   buyAtHorizon: number;
@@ -56,6 +59,7 @@ export function calculateRentVsBuy(input: RentVsBuyInput): RentVsBuyResult {
     input.closingCostPercent !== undefined
       ? input.closingCostPercent / 100
       : RENT_VS_BUY_ASSUMPTIONS.closingCostPercent;
+  const sellingRate = (input.sellingCostPercent ?? 0) / 100;
   const downPayment = (input.homePrice * input.downPaymentPercent) / 100;
   const closingCosts = input.homePrice * closingPercent;
   const loan = input.homePrice - downPayment;
@@ -70,7 +74,7 @@ export function calculateRentVsBuy(input: RentVsBuyInput): RentVsBuyResult {
   const investmentRate = input.investmentReturnPercent / 100 / 12;
   const horizonYears = Math.max(yearsToStay, 30);
 
-  const series: RentVsBuyResult["series"] = [{ year: 0, buyNetWorth: downPayment, rentNetWorth: downPayment + closingCosts }];
+  const series: RentVsBuyResult["series"] = [{ year: 0, buyNetWorth: downPayment - input.homePrice * sellingRate, rentNetWorth: downPayment + closingCosts }];
   const ledger: RentVsBuyResult["ledger"] = [];
   let ownerPortfolio = 0;
   let homeValue = input.homePrice;
@@ -109,7 +113,8 @@ export function calculateRentVsBuy(input: RentVsBuyInput): RentVsBuyResult {
       mortgagePaid += actualPayment; propertyTaxPaid += propertyTax; insurancePaid += insurance; maintenancePaid += maintenance; rentPaid += currentRent; renterInsurancePaid += monthlyRenterInsurance;
     }
     if (month % 12 === 0 || month === selectedMonths || month === horizonMonths) {
-      const buyNetWorth = homeValue - loanBalance + ownerPortfolio;
+      // Buyer position is what the owner would walk away with after selling.
+      const buyNetWorth = homeValue * (1 - sellingRate) - loanBalance + ownerPortfolio;
       series.push({ year: month / 12, buyNetWorth, rentNetWorth: renterPortfolio });
       if (breakevenYear === null && buyNetWorth > renterPortfolio) breakevenYear = month / 12;
     }
@@ -118,12 +123,15 @@ export function calculateRentVsBuy(input: RentVsBuyInput): RentVsBuyResult {
   const horizon = series.find(p => p.year === yearsToStay) ?? series[series.length - 1];
   const buyAtHorizon = horizon?.buyNetWorth ?? 0;
   const rentAtHorizon = horizon?.rentNetWorth ?? 0;
+  const horizonHomeValue = input.homePrice * (1 + input.appreciationPercent / 100) ** (horizon?.year ?? yearsToStay);
+  const sellingCostsAtHorizon = horizonHomeValue * sellingRate;
 
   return {
     ledger,
     monthlyMortgage,
     downPayment,
     closingCosts,
+    sellingCostsAtHorizon,
     breakevenYear,
     yearsToStay,
     buyAtHorizon,
@@ -134,6 +142,7 @@ export function calculateRentVsBuy(input: RentVsBuyInput): RentVsBuyResult {
     costRows: [
       { label: "Down payment", buy: downPayment, rent: 0 },
       { label: "Closing costs", buy: closingCosts, rent: 0 },
+      ...(sellingCostsAtHorizon > 0 ? [{ label: "Selling costs", buy: sellingCostsAtHorizon, rent: 0 }] : []),
       { label: "Mortgage payments", buy: mortgagePaid, rent: 0 },
       { label: "Property tax", buy: propertyTaxPaid, rent: 0 },
       { label: "Home insurance", buy: insurancePaid, rent: 0 },

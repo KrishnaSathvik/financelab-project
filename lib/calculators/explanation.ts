@@ -13,7 +13,7 @@ export function inputLabel(input: string) {
 
 export const calculationScope: Record<CalculatorSlug, { included: string[]; notModeled: string[] }> = {
   mortgage: {
-    included: ["Fixed mortgage rate", "Entered taxes and insurance", "Entered PMI, HOA fees and extra payments"],
+    included: ["Fixed mortgage rate", "Entered taxes and insurance", "Entered PMI and HOA fees"],
     notModeled: ["Variable rates", "Late payments", "Selling costs"],
   },
   "compound-interest": {
@@ -49,7 +49,7 @@ export const calculationScope: Record<CalculatorSlug, { included: string[]; notM
     notModeled: ["New borrowing", "Changing APRs", "Fees or lender minimum-payment recalculations"],
   },
   "rent-vs-buy": {
-    included: ["Equal starting resources", "Housing cost and appreciation assumptions", "Investing monthly cost differences"],
-    notModeled: ["Selling costs", "Tax deductions", "Moving costs"],
+    included: ["Equal starting resources", "Housing cost and appreciation assumptions", "Buyer closing and selling costs", "Investing monthly cost differences"],
+    notModeled: ["PMI", "Tax deductions", "Moving costs"],
   },
 };

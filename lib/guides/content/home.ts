@@ -43,7 +43,7 @@ The schedule assumes the stated fixed rate, timely monthly payments and no chang
 },
 {
   slug:'rent-vs-buy-costs',title:'Rent vs Buy: Compare Cash Costs, Equity and Opportunity Cost',seoTitle:'Rent vs Buy: Cash Costs, Equity and Opportunity Cost',
-  description:'Understand MoneyBasis’s equal-resource rent-versus-buy model, including both investment portfolios, mortgage payoff and excluded selling costs.',
+  description:'Understand MoneyBasis’s equal-resource rent-versus-buy model, including both investment portfolios, mortgage payoff and selling costs.',
   summary:'Follow the same starting money and monthly resources down two housing paths.',
   intro:'A rent payment and a mortgage payment do not buy the same financial result. A useful comparison follows cash costs, remaining debt, home equity and investments on both paths.',
   takeaway:'MoneyBasis compares equal starting resources and equal monthly available resources. Whichever path spends less on housing invests the difference, including the owner after mortgage payoff.',
@@ -68,9 +68,9 @@ In year eleven the owner no longer makes a mortgage payment. The renter still pa
 The symmetry also works before payoff. With rent changed to $1,000, the owner invests $200 each month and ends year one at $36,000. With rent changed instead to $400, the renter invests $400 each month and ends year one at $28,800, while buyer equity is $33,600. These are separate sensitivity cases; all other assumptions remain zero.`},
     {id:'costs-and-equity',heading:'Principal is a cash outflow that builds equity',body:`Mortgage principal consumes monthly cash but reduces a liability. Interest is a borrowing cost. Property tax, insurance and maintenance are additional ownership outflows that do not automatically create equal amounts of equity. A repair can preserve a home’s usability without increasing its resale value dollar for dollar.
 
-The calculator includes the entered ownership expenses and renter insurance. It does not include HOA dues, PMI, selling costs, income-tax effects or moving expenses in this rent-versus-buy engine. The mortgage calculator has some different cost fields; an expense appearing there does not mean the rent-versus-buy calculation automatically includes it.
+The calculator includes the entered ownership expenses and renter insurance. It also subtracts an entered selling-cost percentage from the buyer position. It does not include HOA dues, PMI, income-tax effects or moving expenses in this rent-versus-buy engine. The mortgage calculator has some different cost fields; an expense appearing there does not mean the rent-versus-buy calculation automatically includes it.
 
-Equity is home value minus mortgage debt before any omitted sale costs. Accessing it may require a sale or borrowing, with time, eligibility and costs involved. A property-heavy net position therefore does not mean that the same amount is immediately available for groceries or an unexpected bill.`,sources:['housing']},
+Equity is home value minus mortgage debt; the buyer position then subtracts the entered selling costs. Accessing it may require a sale or borrowing, with time, eligibility and costs involved. A property-heavy net position therefore does not mean that the same amount is immediately available for groceries or an unexpected bill.`,sources:['housing']},
     {id:'growth-assumptions',heading:'Growth assumptions act on different balances',body:`Home appreciation changes the modeled property value using an effective annual rate. Rent increases occur annually. Entered annual property tax, homeowners insurance and maintenance also increase annually with the home-appreciation assumption in this simplified model; they do not have separate inflation controls.
 
 Investment return uses the nominal annual rate divided by twelve, with monthly compounding in both portfolios. Down-payment opportunity cost therefore depends on a different rate convention from property appreciation. Giving both fields the same numeric percentage does not make their mathematical growth factors identical.
@@ -80,7 +80,7 @@ Real expenses need not follow property value, and investment returns need not ar
 
 MoneyBasis reports the first sampled point at which the buyer position meets or exceeds the renter position under the selected assumptions. That crossing need not be permanent: later cash flows, the end of mortgage payments, changing relative costs and different growth rates can change the relationship again. Equality is included; the label does not mean a unique irreversible turning point.
 
-Before interpreting the result as cash available after moving, separately identify the omitted selling and transaction costs. The displayed buyer position has not been reduced to estimated net sale proceeds. The calculator also does not model a tax deduction or capital-gains treatment. A comparison of modeled asset positions remains useful as long as those boundaries stay visible.`},
-  ],exercise:'Reproduce the zero-rate example with a $120,000 price, 20% down, ten-year term and $800 rent. Set every cost and growth input to zero. Compare stay lengths of 1, 10 and 11 years. Then change only rent to $1,000 or $400 for a one-year comparison; inspect which portfolio receives the monthly difference. Replace zero costs with your own estimates for a more relevant scenario.',
+The buyer position is reduced by the entered selling-cost percentage, so it approximates net sale proceeds plus investments. Moving costs are still excluded. The calculator also does not model a tax deduction or capital-gains treatment. A comparison of modeled asset positions remains useful as long as those boundaries stay visible.`},
+  ],exercise:'Reproduce the zero-rate example with a $120,000 price, 20% down, ten-year term and $800 rent. Set every cost and growth input to zero, including selling costs. Compare stay lengths of 1, 10 and 11 years. Then change only rent to $1,000 or $400 for a one-year comparison; inspect which portfolio receives the monthly difference. Replace zero costs with your own estimates for a more relevant scenario.',
 },
 ];

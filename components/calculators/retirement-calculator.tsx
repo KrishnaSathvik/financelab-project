@@ -31,7 +31,7 @@ const defaults = {
 };
 
 export function RetirementCalculator() {
-  const { hasCalculated, calculate, markReset } = useCalculatorFlow();
+  const { calculate } = useCalculatorFlow();
   const [currentAge, setCurrentAge] = useState(defaults.currentAge);
   const [retirementAge, setRetirementAge] = useState(defaults.retirementAge);
   const [currentSavings, setCurrentSavings] = useState(defaults.currentSavings);
@@ -210,7 +210,6 @@ export function RetirementCalculator() {
             </>
           ) : null}
           <CalculatorActions
-            calculateAriaLabel="Calculate retirement savings"
             onCalculate={calculate}
             onReset={() => {
               setCurrentAge(defaults.currentAge);
@@ -226,13 +225,12 @@ export function RetirementCalculator() {
               setWithdrawalRatePercent(defaults.withdrawalRatePercent);
               setLifeExpectancy(defaults.lifeExpectancy);
               setShowAdvanced(false);
-              markReset();
             }}
           />
         </div>
       }
       results={
-        !hasCalculated || !result ? (
+        !result ? (
           <EmptyResults slug="retirement"
             labels={[
               "Projected retirement balance",
@@ -246,9 +244,9 @@ export function RetirementCalculator() {
               label={`Estimated at age ${retirementAge} · future dollars`}
               value={formatMoney(result.nestEgg)}
               note={
-                result.exceedsTarget
-                  ? "Based on these assumptions, projected savings exceed your selected income target."
-                  : "Based on these assumptions, projected savings are below your selected income target."
+                result.drawdownStatus === "depleted"
+                  ? `At your spending target, savings run out around age ${Math.floor(retirementAge + result.monthsFundsLast / 12)}, before age ${lifeExpectancy}.`
+                  : `At your spending target, savings last through age ${lifeExpectancy} under these assumptions.`
               }
               stats={[
                 {
@@ -291,7 +289,7 @@ export function RetirementCalculator() {
         )
       }
       analysis={
-        hasCalculated && result ? (
+        result ? (
           <>
             <ResultDetailSection
               title="Retirement projection"
@@ -299,7 +297,7 @@ export function RetirementCalculator() {
             >
               <RetirementProjectionTable series={result.series} currentAge={currentAge} retirementAge={retirementAge} />
             </ResultDetailSection>
-            <p className="text-sm text-muted">The monthly withdrawal estimate equals {formatMoney(result.monthlyWithdrawalToday)} in today’s dollars. Spending rises annually with your inflation assumption. Drawdown {result.drawdownStatus === "depleted" ? `depletes after ${result.monthsFundsLast} months` : `remains funded through age ${lifeExpectancy}`}. These are deterministic estimates, not guaranteed income. Drawdown return is capped at 5% nominal annually.</p>
+            <p className="text-sm text-muted">The monthly withdrawal estimate equals {formatMoney(result.monthlyWithdrawalToday)} in today’s dollars. Spending rises annually with your inflation assumption. Drawdown {result.drawdownStatus === "depleted" ? `runs out after ${result.monthsFundsLast} months (around age ${Math.floor(retirementAge + result.monthsFundsLast / 12)})` : `remains funded through age ${lifeExpectancy}`}. These are deterministic estimates, not guaranteed income. Drawdown return is capped at 5% nominal annually.</p>
           </>
         ) : null
       }

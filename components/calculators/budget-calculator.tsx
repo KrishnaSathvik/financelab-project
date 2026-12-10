@@ -13,7 +13,7 @@ import { ProgressBar } from "@/components/calculator/progress-bar";
 import { useSharedInputs } from "@/lib/use-shared-inputs";
 import { ShareBar } from "@/components/calculator/share-bar";
 import { useCalculatorFlow } from "@/components/calculator/use-flow";
-import { NumberField } from "@/components/inputs/fields";
+import { NumberField, NumberInput } from "@/components/inputs/fields";
 import { EmptyResults, HeroResult } from "@/components/results/stats";
 import { calculateBudget, defaultBudgetCategories, type BudgetCategory } from "@/lib/calculators/budget";
 import { calculators } from "@/lib/calculators/catalog";
@@ -26,7 +26,7 @@ type SavedBudget = { monthlyIncome: number; categories: BudgetCategory[] };
 const budgetFallback: SavedBudget = { monthlyIncome: 5000, categories: defaultBudgetCategories };
 
 export function BudgetCalculator() {
-  const { hasCalculated, calculate, markReset } = useCalculatorFlow();
+  const { calculate } = useCalculatorFlow();
   const { value, update, save, clear, saved } = useDeviceRecord("budget", budgetFallback);
   const { monthlyIncome, categories } = value;
   const { result, error } = useMemo(() => evaluateCalculation(() => calculateBudget({ monthlyIncome, categories })), [monthlyIncome, categories]);
@@ -61,24 +61,24 @@ export function BudgetCalculator() {
                   className="h-12 rounded-xl border border-border bg-card px-3 text-base"
                   aria-label="Category name"
                 />
-                <input
-                  type="number"
-                  value={Number.isFinite(category.amount) ? category.amount : ""}
-                  onChange={(event) => {
+                <NumberInput
+                  value={category.amount}
+                  invalid={!Number.isFinite(category.amount)}
+                  onChange={(amount) => {
                     const next = [...categories];
-                    next[index] = { ...category, amount: event.target.value.trim() === "" ? Number.NaN : Number(event.target.value) };
+                    next[index] = { ...category, amount };
                     update({ ...value, categories: next });
                   }}
-                  className="h-12 rounded-xl border border-border bg-card px-3 text-base"
-                  aria-label={`${category.name} amount`}
+                  className="field-control h-12 rounded-xl border border-border bg-card px-3 text-base tabular-nums"
+                  aria-label={`${category.name || "Category"} amount`}
                 />
                 <button
                   type="button"
                   className="inline-flex h-12 w-11 items-center justify-center rounded-xl border border-border"
                   onClick={() => update({ ...value, categories: categories.filter((_, itemIndex) => itemIndex !== index) })}
-                  aria-label={`Remove ${category.name}`}
+                  aria-label={`Remove ${category.name || "category"}`}
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             ))}
@@ -93,11 +93,9 @@ export function BudgetCalculator() {
           </button>
           <CalculatorActions
             confirmReset
-            calculateAriaLabel="Calculate monthly budget"
             onCalculate={calculate}
             onReset={() => {
               update(budgetFallback);
-              markReset();
             }}
           />
           <DeviceSaveBar
@@ -108,7 +106,7 @@ export function BudgetCalculator() {
         </div>
       }
       results={
-        !hasCalculated || !result ? (
+        !result ? (
           <EmptyResults slug="budget" labels={["Remaining each month", "Income", "Expenses"]} />
         ) : (
           <>
@@ -137,7 +135,7 @@ export function BudgetCalculator() {
         )
       }
       analysis={
-        hasCalculated && result ? (
+        result ? (
           <>
             <ResultDetailSection
               title="Expense breakdown"

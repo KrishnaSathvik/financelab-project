@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { GuideCard, guideCategory } from "@/components/brand/guide-card";
 import { guideList, guideCategories } from "@/lib/guides/catalog";
 export const metadata: Metadata = {
-  title: "Guides",
+  title: "Personal Finance Guides — Mortgages, Saving, Debt & Taxes",
   description:
     "Understand the numbers behind mortgages, investing, income, and debt with worked examples and free calculators.",
   alternates: { canonical: "/guides" },

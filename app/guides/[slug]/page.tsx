@@ -4,7 +4,7 @@ import { GuideArticle } from "@/components/guide/article";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getGuide, guideList } from "@/lib/guides/catalog";
 import { financialSources } from "@/lib/sources";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { AUTHOR_NAME, GITHUB_URL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -46,11 +46,12 @@ export default async function GuidePage({ params }: PageProps) {
           "@type": "Article",
           headline: guide.title,
           description: guide.description,
+          datePublished: guide.reviewedAt,
           dateModified: guide.reviewedAt,
-          author: { "@type": "Organization", name: SITE_NAME },
-          publisher: { "@type": "Organization", name: SITE_NAME },
+          author: { "@type": "Person", name: AUTHOR_NAME, url: GITHUB_URL },
+          publisher: { "@id": `${SITE_URL}/#organization` },
           mainEntityOfPage: `${SITE_URL}${guide.href}`,
-          image: `${SITE_URL}${guide.href}/opengraph-image`,
+          image: `${SITE_URL}${guide.href}/opengraph-image/card`,
           articleSection: guide.category,
           inLanguage: "en-US",
           isAccessibleForFree: true,

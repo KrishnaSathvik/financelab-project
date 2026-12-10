@@ -1,7 +1,3 @@
-export function monthlyRateFromApr(annualPercent: number) {
-  return annualPercent / 100 / 12;
-}
-
 export function compoundGrowth(rate: number, periods: number) {
   return Math.exp(periods * Math.log1p(rate));
 }

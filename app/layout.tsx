@@ -13,6 +13,7 @@ import {
   SITE_TITLE,
   SITE_URL,
   THEME_COLOR,
+  THEME_COLOR_DARK,
 } from "@/lib/site";
 import "./globals.css";
 
@@ -27,7 +28,10 @@ const geistMono = Geist_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: THEME_COLOR,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_COLOR },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR_DARK },
+  ],
 };
 
 export const metadata: Metadata = {
@@ -78,16 +82,13 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
-      <head>
-        <link rel="describedby" href="/llms.txt" />
-      </head>
       <body className="min-h-full font-sans">
         <JsonLd data={siteGraphJsonLd()} />
         <ThemeProvider>
           <SiteShell>{children}</SiteShell>
         </ThemeProvider>
+        <SiteAnalytics />
       </body>
-      <SiteAnalytics />
     </html>
   );
 }

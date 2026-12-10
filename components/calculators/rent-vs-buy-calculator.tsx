@@ -29,6 +29,7 @@ const defaults = {
   annualInsurance: 2000,
   annualMaintenance: 4000,
   closingCostPercent: 3,
+  sellingCostPercent: 6,
   appreciationPercent: 3,
   monthlyRent: 2200,
   rentIncreasePercent: 3.5,
@@ -38,7 +39,7 @@ const defaults = {
 };
 
 export function RentVsBuyCalculator() {
-  const { hasCalculated, calculate, markReset } = useCalculatorFlow();
+  const { calculate } = useCalculatorFlow();
   const [homePrice, setHomePrice] = useState(defaults.homePrice);
   const [downPaymentPercent, setDownPaymentPercent] = useState(
     defaults.downPaymentPercent,
@@ -58,6 +59,9 @@ export function RentVsBuyCalculator() {
   );
   const [closingCostPercent, setClosingCostPercent] = useState(
     defaults.closingCostPercent,
+  );
+  const [sellingCostPercent, setSellingCostPercent] = useState(
+    defaults.sellingCostPercent,
   );
   const [appreciationPercent, setAppreciationPercent] = useState(
     defaults.appreciationPercent,
@@ -88,6 +92,7 @@ export function RentVsBuyCalculator() {
         annualInsurance,
         annualMaintenance,
         closingCostPercent,
+        sellingCostPercent,
         monthlyRenterInsurance,
         yearsToStay,
       })),
@@ -104,6 +109,7 @@ export function RentVsBuyCalculator() {
       annualInsurance,
       annualMaintenance,
       closingCostPercent,
+      sellingCostPercent,
       monthlyRenterInsurance,
       yearsToStay,
     ],
@@ -119,13 +125,14 @@ export function RentVsBuyCalculator() {
                 annualInsurance,
                 annualMaintenance,
                 closingCostPercent,
+                sellingCostPercent,
                 appreciationPercent,
                 monthlyRent,
                 rentIncreasePercent,
                 monthlyRenterInsurance,
                 investmentReturnPercent,
                 yearsToStay,
-              }, (shared) => { setHomePrice(shared.homePrice); setDownPaymentPercent(shared.downPaymentPercent); setMortgageRatePercent(shared.mortgageRatePercent); setLoanTermYears(shared.loanTermYears); setAnnualPropertyTax(shared.annualPropertyTax); setAnnualInsurance(shared.annualInsurance); setAnnualMaintenance(shared.annualMaintenance); setClosingCostPercent(shared.closingCostPercent); setAppreciationPercent(shared.appreciationPercent); setMonthlyRent(shared.monthlyRent); setRentIncreasePercent(shared.rentIncreasePercent); setMonthlyRenterInsurance(shared.monthlyRenterInsurance); setInvestmentReturnPercent(shared.investmentReturnPercent); setYearsToStay(shared.yearsToStay); });
+              }, (shared) => { setHomePrice(shared.homePrice); setDownPaymentPercent(shared.downPaymentPercent); setMortgageRatePercent(shared.mortgageRatePercent); setLoanTermYears(shared.loanTermYears); setAnnualPropertyTax(shared.annualPropertyTax); setAnnualInsurance(shared.annualInsurance); setAnnualMaintenance(shared.annualMaintenance); setClosingCostPercent(shared.closingCostPercent); setSellingCostPercent(shared.sellingCostPercent ?? defaults.sellingCostPercent); setAppreciationPercent(shared.appreciationPercent); setMonthlyRent(shared.monthlyRent); setRentIncreasePercent(shared.rentIncreasePercent); setMonthlyRenterInsurance(shared.monthlyRenterInsurance); setInvestmentReturnPercent(shared.investmentReturnPercent); setYearsToStay(shared.yearsToStay); });
 
   const chartModel = useMemo(() => result ? rentBuyChart(result) : null, [result]);
 
@@ -143,6 +150,7 @@ export function RentVsBuyCalculator() {
                 annualInsurance,
                 annualMaintenance,
                 closingCostPercent,
+                sellingCostPercent,
                 appreciationPercent,
                 monthlyRent,
                 rentIncreasePercent,
@@ -223,6 +231,16 @@ export function RentVsBuyCalculator() {
               step="0.1"
               value={closingCostPercent}
               onChange={setClosingCostPercent}
+              hint="Paid when you buy"
+            />
+            <NumberField
+              id="sell"
+              label="Selling costs"
+              suffix="%"
+              step="0.5"
+              value={sellingCostPercent}
+              onChange={setSellingCostPercent}
+              hint="Agent fees and transfer costs when you sell, often 5–7%"
             />
             <NumberField
               id="appr"
@@ -283,7 +301,6 @@ export function RentVsBuyCalculator() {
             />
           </details>
           <CalculatorActions
-            calculateAriaLabel="Calculate rent versus buy comparison"
             onCalculate={calculate}
             onReset={() => {
               setHomePrice(defaults.homePrice);
@@ -294,19 +311,19 @@ export function RentVsBuyCalculator() {
               setAnnualInsurance(defaults.annualInsurance);
               setAnnualMaintenance(defaults.annualMaintenance);
               setClosingCostPercent(defaults.closingCostPercent);
+              setSellingCostPercent(defaults.sellingCostPercent);
               setAppreciationPercent(defaults.appreciationPercent);
               setMonthlyRent(defaults.monthlyRent);
               setRentIncreasePercent(defaults.rentIncreasePercent);
               setMonthlyRenterInsurance(defaults.monthlyRenterInsurance);
               setInvestmentReturnPercent(defaults.investmentReturnPercent);
               setYearsToStay(defaults.yearsToStay);
-              markReset();
             }}
           />
         </div>
       }
       results={
-        !hasCalculated || !result ? (
+        !result ? (
           <EmptyResults slug="rent-vs-buy"
             labels={[
               "Difference at your time horizon",
@@ -324,7 +341,7 @@ export function RentVsBuyCalculator() {
               </dl>
               <p className="mt-6 border-t border-border pt-5 text-sm">Difference <strong className="ml-2 text-xl">{formatMoney(Math.abs(result.difference))}</strong></p>
               <p className="mt-3 text-sm leading-6 text-muted">{result.difference === 0 ? "The two scenarios have the same estimated net position." : `Under these assumptions, the ${result.difference > 0 ? "buyer" : "renter"} position is approximately ${formatMoney(Math.abs(result.difference))} higher at year ${result.yearsToStay}.`}</p>
-              <details className="mt-5 text-sm"><summary className="min-h-11 content-center">Estimated crossover: {result.breakevenYear ? `Year ${result.breakevenYear}` : "Not within the modeled horizon"}</summary><p className="mt-2 leading-6 text-muted">The first sampled crossover can reverse later; compare your selected horizon. Buyer net position includes home equity plus the owner investment portfolio. Renter net position is the renter investment portfolio under the same resource budget. Selling costs and taxes are excluded.</p></details>
+              <details className="mt-5 text-sm"><summary className="min-h-11 content-center">Estimated crossover: {result.breakevenYear ? `Year ${result.breakevenYear}` : "Not within the modeled horizon"}</summary><p className="mt-2 leading-6 text-muted">The first sampled crossover can reverse later; compare your selected horizon. Buyer net position is the home’s sale value after selling costs, minus the loan balance, plus the owner investment portfolio. Renter net position is the renter investment portfolio under the same resource budget. Taxes are excluded.</p></details>
             </div>
             <InteractiveChart model={chartModel!} />
             <ResultDetailSection
@@ -355,13 +372,13 @@ export function RentVsBuyCalculator() {
         )
       }
       analysis={
-        hasCalculated && result ? (
+        result ? (
           <>
             <p className="text-sm leading-6 text-muted">Initial equity transfer: {formatMoney(result.downPayment)} down payment. The renter invests the same starting resources, including {formatMoney(result.closingCosts)} that the buyer spends on closing costs. Mortgage cash payments include principal transferred to equity; invested resources are not expenses.</p>
             <p className="text-sm leading-6 text-muted">
               This comparison depends on mortgage rate, rent growth,
-              appreciation, maintenance, investment return, and how long you
-              stay. Selling costs and tax deductions are not modeled.
+              appreciation, maintenance, selling costs, investment return and
+              how long you stay. PMI and tax deductions are not modeled.
             </p>
           </>
         ) : null

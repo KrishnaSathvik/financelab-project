@@ -15,6 +15,8 @@ function pngDataUri(name: string) {
 }
 
 function BrandMark() {
+  // ImageResponse (Satori) renders plain <img>; next/image is not supported here.
+  // eslint-disable-next-line @next/next/no-img-element
   return <img src={pngDataUri("logo.png")} width={56} height={56} alt="" />;
 }
 
@@ -98,6 +100,7 @@ export function renderIcon(size: number) {
           background: "#111111",
         }}
       >
+        {/* eslint-disable-next-line @next/next/no-img-element -- Satori needs a plain img */}
         <img src={src} width={size} height={size} alt="" />
       </div>
     ),

@@ -1,10 +1,4 @@
-import type { CalculatorCategoryId, CalculatorSlug } from "@/lib/calculators/catalog";
-
-export const categoryTints: Record<CalculatorCategoryId, string> = {
-  home: "tint-home",
-  grow: "tint-growth",
-  manage: "tint-budget",
-};
+import type { CalculatorSlug } from "@/lib/calculators/catalog";
 
 export const calculatorTints: Record<CalculatorSlug, string> = {
   mortgage: "tint-home",

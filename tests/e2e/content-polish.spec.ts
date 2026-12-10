@@ -23,7 +23,9 @@ test('guide calculation links select the correct explanation', async ({ page }) 
 
 test('homepage, guide library and footer categories stay coherent', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Built into every calculation' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Built into every calculation' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'All 10 calculators' })).toBeVisible();
+  await expect(page.locator('#tools a[href^="/calculators/"]')).toHaveCount(10);
   const learning = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Learn the numbers', exact: true }) });
   for (const slug of ['mortgage-amortization', 'gross-vs-net-pay', 'compound-interest']) {
     await expect(learning.locator(`a[href="/guides/${slug}"]`)).toBeVisible();

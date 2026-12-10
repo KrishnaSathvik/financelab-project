@@ -69,7 +69,7 @@ export function monthsToGoal(input: SavingsGoalInput, monthlySave: number) {
   let balance = input.alreadySaved;
   let months = 0;
   const tolerance = input.goalAmount * Number.EPSILON * 32;
-  while (balance + tolerance < input.goalAmount && months < 600) {
+  while (balance + tolerance < input.goalAmount && months < 1200) {
     balance = balance * (1 + monthlyRate) + monthlySave;
     months += 1;
   }

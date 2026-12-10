@@ -19,9 +19,7 @@ for (const width of widths) {
     expect(new Set(geometry.map(x => x.cta)).size).toBe(1);
     expect(new Set(geometry.map(x => x.x)).size).toBe(width >= 960 ? 3 : width >= 640 ? 2 : 1);
     expect(await cards.evaluateAll(nodes => nodes.every(node => [...node.querySelectorAll('*')].every(child => child.scrollWidth <= child.clientWidth + 1)))).toBe(true);
-    const panels = await page.locator('.mortgage-demo-grid > div').evaluateAll(nodes => nodes.map(node => { const r = node.getBoundingClientRect(); return { y: r.y, h: r.height }; }));
-    if (width >= 960) { expect(panels[0].y).toBe(panels[1].y); expect(panels[0].h).toBe(panels[1].h); }
-    else expect(panels[1].y).toBeGreaterThan(panels[0].y);
+    await expect(page.locator('.mortgage-demo-grid')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if ([1440, 1024, 390].includes(width)) {
       await page.screenshot({ path: `output/playwright/final-ui/home-${width}.png`, fullPage: true });

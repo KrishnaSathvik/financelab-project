@@ -58,14 +58,14 @@ function Stacked({ exhibit:e }: {exhibit:Exhibit}) {
 }
 
 function HousingPaths() {
-  return <div className="my-6 grid gap-4 sm:grid-cols-2" aria-label="Two housing paths with equal starting and monthly resources">
-    <div className="rounded-xl border border-border bg-card p-5"><h3 className="font-semibold">BUY</h3><p className="mt-3 leading-7 text-muted">Starting cash → down payment + closing costs</p><p className="mt-3 leading-7 text-muted">Monthly resources → mortgage + ownership costs</p><p className="mt-3 leading-7 text-muted">Lower costs → owner investments</p><p className="mt-4 border-t border-border pt-4 font-medium">Ending position = home equity + owner portfolio</p></div>
+  return <div className="my-6 grid gap-4 sm:grid-cols-2" role="group" aria-label="Two housing paths with equal starting and monthly resources">
+    <div className="rounded-xl border border-border bg-card p-5"><h3 className="font-semibold">BUY</h3><p className="mt-3 leading-7 text-muted">Starting cash → down payment + closing costs</p><p className="mt-3 leading-7 text-muted">Monthly resources → mortgage + ownership costs</p><p className="mt-3 leading-7 text-muted">Lower costs → owner investments</p><p className="mt-4 border-t border-border pt-4 font-medium">Ending position = home equity after selling costs + owner portfolio</p></div>
     <div className="rounded-xl border border-border bg-card p-5"><h3 className="font-semibold">RENT + INVEST</h3><p className="mt-3 leading-7 text-muted">Same starting cash → renter investments</p><p className="mt-3 leading-7 text-muted">Same monthly resources → rent + renters insurance</p><p className="mt-3 leading-7 text-muted">Lower costs → renter investments</p><p className="mt-4 border-t border-border pt-4 font-medium">Ending position = renter portfolio</p></div>
   </div>;
 }
 
 function PayoffSequence({exhibit:e}:{exhibit:Exhibit}) {
-  return <ol className="my-6 space-y-3" aria-label={`${e.title}: extra-payment priority`}>{e.rows.map(r=><li key={String(r[0])} className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-4"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-soft font-semibold text-primary" aria-label="Priority">{r[1]}</span><span className="flex-1 font-medium">{r[0]}</span><span className="text-sm text-muted">Paid off: month {r[3]}</span></li>)}</ol>;
+  return <ol className="my-6 space-y-3" aria-label={`${e.title}: extra-payment priority`}>{e.rows.map(r=><li key={String(r[0])} className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-4"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-soft font-semibold text-primary"><span className="sr-only">Priority </span>{r[1]}</span><span className="flex-1 font-medium">{r[0]}</span><span className="text-sm text-muted">Paid off: month {r[3]}</span></li>)}</ol>;
 }
 
 function RateComparison({ exhibit: e }: { exhibit: Exhibit }) {

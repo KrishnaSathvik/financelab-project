@@ -4,7 +4,7 @@ import { isCalculatorSlug } from "@/lib/calculators/catalog";
 import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: `How MoneyBasis calculates results | ${SITE_NAME}` },
+  title: { absolute: `How Our Calculators Work — Formulas & Assumptions | ${SITE_NAME}` },
   description:
     "Learn how MoneyBasis financial calculators work, including formulas, assumptions, calculation methods and limitations.",
   alternates: { canonical: "/how-it-works" },

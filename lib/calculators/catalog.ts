@@ -77,9 +77,9 @@ export const calculators: Record<CalculatorSlug, CalculatorDefinition> = {
     href: "/calculators/mortgage",
     name: "Mortgage Calculator",
     shortName: "Mortgage",
-    description: "Estimate monthly principal and interest, total interest and amortization.",
+    description: "Estimate your monthly payment with taxes and fees, total interest and amortization.",
     subtitle:
-      "Estimate your monthly principal and interest payment and understand how your mortgage changes over time.",
+      "Estimate your monthly mortgage payment, including property tax, insurance, HOA and PMI, and see how your loan balance changes over time.",
     intro:
       "This calculator estimates monthly principal and interest payments for a fixed-rate mortgage using home price, down payment, interest rate and loan term.",
     llmsSummary: "Estimate monthly principal and interest, total interest and amortization.",
@@ -455,7 +455,7 @@ export const calculators: Record<CalculatorSlug, CalculatorDefinition> = {
       "Annual property tax is 1.2% of the original price, scaled with appreciation, as a planning default — not a sourced local tax rate.",
       "Insurance is 0.5% and maintenance is 1.0% of the original price, also scaled.",
       "The loan has your selected fixed term; payments stop at payoff. Returns use nominal annual rates divided by 12. Appreciation is effective annual growth.",
-      "Selling costs, tax deductions and moving costs are not modeled.",
+      "Selling costs (default 6% of the sale price) are subtracted from the buyer position. PMI, tax deductions and moving costs are not modeled.",
     ],
     sources: sourceLinks("mortgage", "housing"),
     faqs: [
@@ -475,28 +475,6 @@ export const calculators: Record<CalculatorSlug, CalculatorDefinition> = {
 export const calculatorList = calculatorSlugs.map((slug) => calculators[slug]);
 
 export type CalculatorFilter = "home" | "investing" | "retirement" | "budgeting" | "debt";
-
-export const calculatorFilters: { id: "all" | CalculatorFilter; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "home", label: "Home" },
-  { id: "investing", label: "Investing" },
-  { id: "retirement", label: "Retirement" },
-  { id: "budgeting", label: "Budgeting" },
-  { id: "debt", label: "Debt" },
-];
-
-export const calculatorTags: Record<CalculatorSlug, CalculatorFilter[]> = {
-  mortgage: ["home"],
-  "rent-vs-buy": ["home"],
-  "compound-interest": ["investing"],
-  retirement: ["retirement"],
-  "savings-goal": ["investing"],
-  "net-worth": ["investing"],
-  budget: ["budgeting"],
-  "salary-hourly": ["budgeting"],
-  "loan-payoff": ["debt"],
-  "debt-snowball": ["debt"],
-};
 
 export function getCalculator(slug: string) {
   if (isCalculatorSlug(slug)) return calculators[slug];

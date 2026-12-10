@@ -71,17 +71,20 @@ export function calculateRetirement(input: RetirementInput): RetirementResult {
     if (month % 12 === 0 || month === drawPeriods || remaining === 0) series.push({ age: input.retirementAge + month / 12, value: remaining, phase: "drawdown", annualSpending: spending * 12 });
   }
 
+  // With no spending need there is nothing to draw down, so the plan is funded.
+  const funded = remaining > 0 || monthlyNeedAtRetirement === 0;
+
   return {
     monthlyNeedAtRetirement,
     monthlyWithdrawalToday: safeMonthlyWithdrawal / inflationToRetirement,
-    drawdownStatus: remaining > 0 ? "funded-through-horizon" : "depleted",
+    drawdownStatus: funded ? "funded-through-horizon" : "depleted",
     yearsToSave,
     nestEgg,
     totalContributions,
     investmentGrowth,
     safeAnnualWithdrawal,
     safeMonthlyWithdrawal,
-    monthsFundsLast: remaining > 0 ? Infinity : drawMonths,
+    monthsFundsLast: funded ? Infinity : drawMonths,
     exceedsTarget: safeMonthlyWithdrawal >= monthlyNeedAtRetirement,
     series,
   };

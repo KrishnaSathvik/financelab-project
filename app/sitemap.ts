@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { calculatorList } from "@/lib/calculators/catalog";
 import { guideList } from "@/lib/guides/catalog";
-import { SITE_URL } from "@/lib/site";
+import { SITE_CONTENT_UPDATED, SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
@@ -18,13 +18,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...staticRoutes.map((path) => ({
       url: `${SITE_URL}${path}`,
-      lastModified: new Date("2026-09-17"),
+      lastModified: new Date(SITE_CONTENT_UPDATED),
       changeFrequency: "monthly" as const,
       priority: path === "" ? 1 : 0.7,
     })),
     ...calculatorList.map((calculator) => ({
       url: `${SITE_URL}${calculator.href}`,
-      lastModified: new Date("2026-09-17"),
+      lastModified: new Date(SITE_CONTENT_UPDATED),
       changeFrequency: "monthly" as const,
       priority: 0.9,
     })),

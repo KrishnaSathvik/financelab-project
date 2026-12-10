@@ -3,6 +3,68 @@
 import { parseNumberInput } from "@/lib/input-parser";
 import { useState } from "react";
 
+function formatDisplay(value: number, step: string, group = true) {
+  if (!Number.isFinite(value)) return "";
+  const stepDecimals = step.includes(".") ? step.split(".")[1]?.length ?? 0 : 0;
+  return new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: Math.max(3, stepDecimals),
+    minimumFractionDigits: 0,
+    useGrouping: group,
+  }).format(value);
+}
+
+/**
+ * Text input for numbers: thousands separators while idle, the raw text while
+ * editing, and `NaN` reported for anything that is not a number. Avoids
+ * `type="number"` (scroll-wheel changes, "1e5" input, no grouping).
+ */
+export function NumberInput({
+  id,
+  value,
+  onChange,
+  step = "1",
+  className = "",
+  invalid = false,
+  describedBy,
+  ...aria
+}: {
+  id?: string;
+  value: number;
+  onChange: (value: number) => void;
+  step?: string;
+  className?: string;
+  invalid?: boolean;
+  describedBy?: string;
+  "aria-label"?: string;
+  placeholder?: string;
+}) {
+  const [focused, setFocused] = useState(false);
+  const [draft, setDraft] = useState("");
+  return (
+    <input
+      id={id}
+      name={id}
+      type="text"
+      inputMode="decimal"
+      autoComplete="off"
+      aria-invalid={invalid || undefined}
+      aria-describedby={describedBy}
+      value={focused ? draft : formatDisplay(value, step)}
+      onFocus={(event) => {
+        setDraft(event.currentTarget.value);
+        setFocused(true);
+      }}
+      onBlur={() => setFocused(false)}
+      onChange={(event) => {
+        setDraft(event.target.value);
+        onChange(parseNumberInput(event.target.value) ?? Number.NaN);
+      }}
+      className={className}
+      {...aria}
+    />
+  );
+}
+
 type NumberFieldProps = {
   id: string;
   label: string;
@@ -18,16 +80,6 @@ type NumberFieldProps = {
   warning?: string;
 };
 
-function formatDisplay(value: number, step: string) {
-  if (!Number.isFinite(value)) return "";
-  const decimals = Math.max(2, step.includes(".") ? step.split(".")[1]?.length ?? 0 : 0);
-  return new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: Math.max(12, decimals),
-    minimumFractionDigits: 0,
-  }).format(value);
-}
-
-
 export function NumberField({
   id,
   label,
@@ -38,50 +90,36 @@ export function NumberField({
   suffix,
   badge,
   step = "1",
-  min,
   error,
   warning,
 }: NumberFieldProps) {
-  const [focused, setFocused] = useState(false);
-  const [draft, setDraft] = useState("");
-  const text = focused ? draft : formatDisplay(value, step);
-  const inputError = !Number.isFinite(value) ? "Enter a valid number." : error;
+  const [touched, setTouched] = useState(false);
+  // A blank or half-typed value is only flagged once the user leaves the field.
+  const inputError = !Number.isFinite(value) ? (touched ? "Enter a valid number." : undefined) : error;
+  const message = inputError ?? warning ?? hint;
+  const messageId = message ? `${id}-message` : undefined;
+  const tone = inputError ? "negative" : warning ? "warning" : "border";
 
   return (
-    <label htmlFor={id} className="block">
-      <span className="mb-1.5 block text-sm font-medium text-foreground">{label}</span>
+    <div onBlur={() => setTouched(true)} onFocus={() => setTouched(false)}>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-foreground">
+        {label}
+      </label>
       <span className="relative block">
         {prefix ? (
-          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted">
             {prefix}
           </span>
         ) : null}
-        <input
+        <NumberInput
           id={id}
-          name={id}
-          aria-label={label}
-          aria-invalid={!!inputError}
-          type="text"
-          inputMode="decimal"
-          min={min}
-          value={text}
-          onFocus={(event) => {
-            setDraft(event.currentTarget.value);
-            setFocused(true);
-          }}
-          onBlur={() => setFocused(false)}
-          onChange={(event) => {
-            const nextText = event.target.value;
-            setDraft(nextText);
-            const parsed = parseNumberInput(nextText);
-            onChange(parsed ?? Number.NaN);
-          }}
-          className={`h-12 w-full rounded-xl border bg-card text-base tabular-nums text-foreground outline-none transition placeholder:text-muted/70 focus:ring-2 ${
-            inputError
-              ? "border-negative focus:border-negative focus:ring-negative/20"
-              : warning
-                ? "border-warning focus:border-warning focus:ring-warning/20"
-                : "border-border focus:border-primary focus:ring-primary/15"
+          value={value}
+          onChange={onChange}
+          step={step}
+          invalid={!!inputError}
+          describedBy={messageId}
+          className={`field-control h-12 w-full rounded-xl border bg-card text-base tabular-nums text-foreground transition placeholder:text-muted/70 ${
+            tone === "negative" ? "border-negative" : tone === "warning" ? "border-warning" : "border-border focus:border-primary"
           } ${prefix ? "pl-8" : "pl-3.5"} ${suffix || badge ? "pr-16" : "pr-3.5"}`}
         />
         {badge ? (
@@ -89,15 +127,22 @@ export function NumberField({
             {badge}
           </span>
         ) : suffix ? (
-          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">
             {suffix}
           </span>
         ) : null}
       </span>
-      {inputError ? <span className="mt-1 block text-sm text-negative">{inputError}</span> : null}
-      {!inputError && warning ? <span className="mt-1 block text-sm text-warning">⚠ {warning}</span> : null}
-      {!inputError && !warning && hint ? <span className="mt-1 block text-sm text-muted">{hint}</span> : null}
-    </label>
+      {message ? (
+        <span
+          id={messageId}
+          role={inputError ? "alert" : undefined}
+          className={`mt-1 block text-sm ${inputError ? "text-negative" : warning ? "text-warning" : "text-muted"}`}
+        >
+          {!inputError && warning ? <span aria-hidden="true">⚠ </span> : null}
+          {message}
+        </span>
+      ) : null}
+    </div>
   );
 }
 
@@ -107,19 +152,22 @@ type SelectFieldProps = {
   value: string;
   onChange: (value: string) => void;
   options: { value: string; label: string }[];
+  hint?: string;
 };
 
-export function SelectField({ id, label, value, onChange, options }: SelectFieldProps) {
+export function SelectField({ id, label, value, onChange, options, hint }: SelectFieldProps) {
   return (
-    <label htmlFor={id} className="block">
-      <span className="mb-1.5 block text-sm font-medium text-foreground">{label}</span>
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-foreground">
+        {label}
+      </label>
       <select
         id={id}
         name={id}
-        aria-label={label}
         value={value}
+        aria-describedby={hint ? `${id}-message` : undefined}
         onChange={(event) => onChange(event.target.value)}
-        className="h-12 w-full rounded-xl border border-border bg-card px-3.5 text-base text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
+        className="field-control h-12 w-full rounded-xl border border-border bg-card px-3.5 text-base text-foreground transition focus:border-primary"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -127,6 +175,7 @@ export function SelectField({ id, label, value, onChange, options }: SelectField
           </option>
         ))}
       </select>
-    </label>
+      {hint ? <span id={`${id}-message`} className="mt-1 block text-sm text-muted">{hint}</span> : null}
+    </div>
   );
 }

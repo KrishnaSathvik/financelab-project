@@ -5,7 +5,7 @@ import { ClearSavedData } from "@/components/privacy/clear-saved-data";
 import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: `Privacy | ${SITE_NAME}` },
+  title: { absolute: `Privacy Policy | ${SITE_NAME}` },
   description: `${SITE_NAME} calculations run in your browser. This page explains local processing, localStorage, cookies, hosting, logging and analytics.`,
   alternates: { canonical: "/privacy" },
 };
@@ -26,7 +26,7 @@ const localItems = [
 const activity = [
   {
     title: "Analytics",
-    body: "Google Analytics 4 records page views and basic site usage, such as which pages are opened. Calculator inputs are not sent to Google Analytics.",
+    body: "Google Analytics 4 records page views and basic site usage, such as which pages are opened. Calculator inputs are not sent to Google Analytics. Visitors in the EEA, UK and Switzerland, and browsers that send a Global Privacy Control signal, get cookieless measurement: no analytics cookies are stored. Google signals and ad personalization are turned off.",
     status: "Used",
   },
   {

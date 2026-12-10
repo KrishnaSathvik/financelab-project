@@ -87,7 +87,8 @@ describe("machine-readable SEO files", () => {
   });
 
   it("documents Google Analytics 4 without claiming no SDK is installed", () => {
-    expect(GA_MEASUREMENT_ID).toBe("G-5S6MBPSWG6");
+    // Only production builds (or an explicit NEXT_PUBLIC_GA_ID) report to GA.
+    expect(GA_MEASUREMENT_ID).toBe(process.env.NEXT_PUBLIC_GA_ID ?? "");
     expect(llmsTxt()).toContain("Google Analytics 4 may record page views");
     expect(llmsTxt()).toContain("Calculator inputs are not sent with those page views");
   });

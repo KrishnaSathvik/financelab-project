@@ -27,6 +27,8 @@ async function canvasColor(page: Page) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  // Let next-themes finish hydrating so it does not re-apply the stored theme afterwards.
+  await page.waitForLoadState("networkidle");
   await page.evaluate((next) => {
     localStorage.setItem("theme", next);
     document.documentElement.classList.toggle("dark", next === "dark");
@@ -66,11 +68,11 @@ test("theme tokens, switch, contrast and surfaces", async ({ page }) => {
   expect(await header.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await tokenColor(page, "--surface"));
   await expect(page.getByRole("link", { name: "Explore calculators" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Find your calculator" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "See the tools" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "How it works →" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "View all 10 calculators" })).toBeVisible();
-  const button = page.getByRole("button", { name: "30 years" });
-  expect(contrast(await button.evaluate((el) => getComputedStyle(el).color), await button.evaluate((el) => getComputedStyle(el).backgroundColor))).toBeGreaterThanOrEqual(4.5);
+  await expect(page.getByRole("link", { name: "See all tools" })).toBeVisible();
+  await expect(page.locator("[data-page-hero]").getByRole("link", { name: "How it works" })).toBeVisible();
+  await expect(page.locator("#tools .tools-grid > a")).toHaveCount(10);
+  const button = page.getByRole("link", { name: "See all tools" });
+  expect(contrast(await button.evaluate((el) => getComputedStyle(el).color), await canvasColor(page))).toBeGreaterThanOrEqual(4.5);
 
   await page.getByRole("button", { name: "Switch to dark mode" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
@@ -78,7 +80,7 @@ test("theme tokens, switch, contrast and surfaces", async ({ page }) => {
   expect(await cssVar(page, "--surface")).toBe("#121212");
   await expect.poll(async () => canvasColor(page)).toBe(await tokenColor(page, "--bg"));
   await expect.poll(async () => header.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await tokenColor(page, "--surface"));
-  expect(contrast(await button.evaluate((el) => getComputedStyle(el).color), await button.evaluate((el) => getComputedStyle(el).backgroundColor))).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(await button.evaluate((el) => getComputedStyle(el).color), await canvasColor(page))).toBeGreaterThanOrEqual(4.5);
 
   await page.goto("/calculators");
   const chip = page.locator(".icon-chip.tint-home").first();
@@ -89,11 +91,9 @@ test("theme tokens, switch, contrast and surfaces", async ({ page }) => {
 
 test("calculator charts, tooltips and icon chips theme correctly", async ({ page }) => {
   await page.goto("/calculators/mortgage");
-  const empty = page.locator(".empty-results");
-  await expect(empty).toBeVisible();
-  expect(await empty.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await tokenColor(page, "--surface"));
+  await expect(page.locator(".empty-results")).toHaveCount(0);
   expect(await page.locator(".calculator-header").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await tokenColor(page, "--surface"));
-  await page.getByRole("button", { name: /^Calculate/ }).click();
+  await page.locator(".calculator-summary").waitFor();
   await expect(page.locator(".interactive-chart").first().locator("canvas")).toBeVisible();
   const tooltip = page.locator(".money-tooltip");
   await page.locator(".interactive-chart").first().locator(".chart-stage").focus();
@@ -136,12 +136,12 @@ test("neutral-palette-v2 screenshot matrix", async ({ page }) => {
     { path: "/", file: "home", theme: "dark", width: 390 },
     { path: "/calculators", file: "calculators", theme: "light", width: 1440 },
     { path: "/calculators", file: "calculators", theme: "dark", width: 1440 },
-    { path: "/calculators/mortgage", file: "mortgage", theme: "light", width: 1440, prepare: async (p) => { await p.getByRole("button", { name: /^Calculate/ }).click(); } },
-    { path: "/calculators/mortgage", file: "mortgage", theme: "dark", width: 1440, prepare: async (p) => { await p.getByRole("button", { name: /^Calculate/ }).click(); } },
-    { path: "/calculators/mortgage", file: "mortgage", theme: "light", width: 390, prepare: async (p) => { await p.getByRole("button", { name: /^Calculate/ }).click(); } },
-    { path: "/calculators/mortgage", file: "mortgage", theme: "dark", width: 390, prepare: async (p) => { await p.getByRole("button", { name: /^Calculate/ }).click(); } },
-    { path: "/calculators/budget", file: "budget", theme: "light", width: 1440, prepare: async (p) => { await p.getByRole("button", { name: /^Calculate/ }).click(); } },
-    { path: "/calculators/budget", file: "budget", theme: "dark", width: 1440, prepare: async (p) => { await p.getByRole("button", { name: /^Calculate/ }).click(); } },
+    { path: "/calculators/mortgage", file: "mortgage", theme: "light", width: 1440, prepare: async (p) => { await p.locator(".calculator-summary").waitFor(); } },
+    { path: "/calculators/mortgage", file: "mortgage", theme: "dark", width: 1440, prepare: async (p) => { await p.locator(".calculator-summary").waitFor(); } },
+    { path: "/calculators/mortgage", file: "mortgage", theme: "light", width: 390, prepare: async (p) => { await p.locator(".calculator-summary").waitFor(); } },
+    { path: "/calculators/mortgage", file: "mortgage", theme: "dark", width: 390, prepare: async (p) => { await p.locator(".calculator-summary").waitFor(); } },
+    { path: "/calculators/budget", file: "budget", theme: "light", width: 1440, prepare: async (p) => { await p.locator(".calculator-summary").waitFor(); } },
+    { path: "/calculators/budget", file: "budget", theme: "dark", width: 1440, prepare: async (p) => { await p.locator(".calculator-summary").waitFor(); } },
     { path: "/guides/apr-vs-apy", file: "guide-apr-apy", theme: "light", width: 1440 },
     { path: "/guides/apr-vs-apy", file: "guide-apr-apy", theme: "dark", width: 1440 },
     { path: "/how-it-works", file: "how-it-works", theme: "light", width: 1440 },

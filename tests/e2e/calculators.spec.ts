@@ -3,8 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { calculators } from '../../lib/calculators/catalog';
 const slugs = ['mortgage', 'compound-interest', 'salary-hourly', 'loan-payoff', 'net-worth', 'budget', 'retirement', 'savings-goal', 'debt-snowball', 'rent-vs-buy'] as const;
 async function calculate(page: Page) {
-  await page.getByRole('button', { name: /^Calculate/ }).click();
-  await expect(page.getByRole('region', { name: 'Calculation results' })).not.toContainText('Your estimate will appear here');
+  await expect(page.locator('.calculator-summary')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Calculation results' })).not.toContainText('Check your inputs');
 }
 for (const slug of slugs) test(`${slug} calculates without browser errors`, async ({ page }) => {
   const errors: string[] = [];
@@ -82,7 +82,7 @@ test('invalid typed inputs suppress stale results and recover', async ({ page })
   for (const invalid of ['0', '-1', '', 'abc100']) {
     await budget.fill(invalid);
     await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Calculation results' })).toContainText('Your estimate will appear here');
+    await expect(page.getByRole('region', { name: 'Calculation results' })).toContainText('Check your inputs');
   }
   await budget.fill('800');
   await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0);
@@ -143,25 +143,21 @@ test('mortgage CSV uses the same monthly ledger as its headline and table', asyn
   expect(rows[12]).toBe('"12","100.00","100.00","0.00","0.00"');
   await expect(page.getByRole('region', { name: 'Calculation results' })).toContainText('$100');
 });
-test('calculate scrolls down to the result chart instead of up to the form', async ({ page }) => {
+test('results show immediately and "See results" jumps to them on small screens', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('/calculators/mortgage');
-  const calculateButton = page.getByRole('button', { name: /^Calculate/ });
-  await calculateButton.scrollIntoViewIfNeeded();
+  await expect(page.getByRole('region', { name: 'Calculation results' })).toContainText('Estimated monthly payment');
+  const seeResults = page.getByRole('button', { name: 'See results' });
+  await seeResults.scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => window.scrollY);
-  await calculateButton.click();
-  await expect(page.locator('.calculator-summary .interactive-chart')).toBeVisible();
-  await expect.poll(async () => page.evaluate(() => document.querySelector('.calculator-summary')?.getBoundingClientRect().top ?? 9999)).toBeGreaterThan(60);
+  await seeResults.click();
   await expect.poll(async () => page.evaluate(() => document.querySelector('.calculator-summary')?.getBoundingClientRect().top ?? -1)).toBeLessThan(160);
-  const after = await page.evaluate(() => {
-    const summary = document.querySelector('.calculator-summary')!.getBoundingClientRect();
-    const chart = document.querySelector('.calculator-summary .interactive-chart')!.getBoundingClientRect();
-    const form = document.querySelector('.calculator-form')!.getBoundingClientRect();
-    return { scrollY: window.scrollY, summaryTop: summary.top, chartTop: chart.top, formBottom: form.bottom };
-  });
-  expect(after.scrollY).toBeGreaterThan(before);
-  expect(after.formBottom).toBeLessThanOrEqual(120);
-  expect(after.chartTop).toBeGreaterThan(after.summaryTop);
-  expect(after.chartTop).toBeLessThan(800);
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
+  await expect(page.locator('.calculator-summary')).toBeFocused();
+});
+test('"See results" is hidden when form and results sit side by side', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/calculators/mortgage');
+  await expect(page.getByRole('button', { name: 'See results' })).toBeHidden();
 });

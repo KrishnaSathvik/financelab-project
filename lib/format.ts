@@ -21,11 +21,6 @@ export function formatPercent(value: number | null, digits = 1) {
   return `${value.toFixed(digits)}%`;
 }
 
-export function formatHours(value: number) {
-  if (value === null || !Number.isFinite(value)) return "—";
-  return `$${value.toFixed(2)}/hr`;
-}
-
 export function formatDurationMonths(months: number) {
   if (!Number.isFinite(months) || months > 700) return "50+ yrs";
   const years = Math.floor(months / 12);
@@ -62,7 +57,3 @@ export function downloadCsv(filename: string, rows: Array<Array<string | number>
   URL.revokeObjectURL(url);
 }
 
-export function formatMultiplier(value: number) {
-  if (value === null || !Number.isFinite(value)) return "—";
-  return `${value.toFixed(2)}x`;
-}

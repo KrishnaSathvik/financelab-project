@@ -26,7 +26,6 @@ const defaults = {
   weeksPerYear: 52,
   filingStatus: "single" as FilingStatus,
   mode: "salary" as "salary" | "hourly",
-  state: "NONE",
   taxYear: TAX_YEAR,
   traditional401k: 0,
   healthInsurance: 0,
@@ -36,14 +35,13 @@ const defaults = {
 type PayFrequency = "hourly" | "weekly" | "biweekly" | "monthly" | "annual";
 
 export function SalaryCalculator() {
-  const { hasCalculated, calculate, markReset } = useCalculatorFlow();
+  const { calculate } = useCalculatorFlow();
   const [mode, setMode] = useState<"salary" | "hourly">(defaults.mode);
   const [annualSalary, setAnnualSalary] = useState(defaults.annualSalary);
   const [hourlyRate, setHourlyRate] = useState(defaults.hourlyRate);
   const [hoursPerWeek, setHoursPerWeek] = useState(defaults.hoursPerWeek);
   const [weeksPerYear, setWeeksPerYear] = useState(defaults.weeksPerYear);
   const [filingStatus, setFilingStatus] = useState<FilingStatus>(defaults.filingStatus);
-  const [state, setState] = useState(defaults.state);
   const [taxYear, setTaxYear] = useState(defaults.taxYear);
   const [showOptional, setShowOptional] = useState(false);
   const [traditional401k, setTraditional401k] = useState(defaults.traditional401k);
@@ -61,17 +59,16 @@ export function SalaryCalculator() {
         weeksPerYear,
         filingStatus,
         taxYear,
-        state,
         traditional401k,
         healthInsurance,
         otherPretax,
       })),
-    [mode, annualSalary, hourlyRate, hoursPerWeek, weeksPerYear, filingStatus, taxYear, state, traditional401k, healthInsurance, otherPretax],
+    [mode, annualSalary, hourlyRate, hoursPerWeek, weeksPerYear, filingStatus, taxYear, traditional401k, healthInsurance, otherPretax],
   );
   const tax = getTaxYearData(taxYear);
   const selectedPeriod = result?.periods.find((item) => item.id === frequency) ?? result?.periods[1];
 
-  useSharedInputs({ mode, annualSalary, hourlyRate, hoursPerWeek, weeksPerYear, filingStatus, state, taxYear, traditional401k, healthInsurance, otherPretax }, (shared) => { setMode(shared.mode); setAnnualSalary(shared.annualSalary); setHourlyRate(shared.hourlyRate); setHoursPerWeek(shared.hoursPerWeek); setWeeksPerYear(shared.weeksPerYear); setFilingStatus(shared.filingStatus); setState(shared.state); setTaxYear(shared.taxYear); setTraditional401k(shared.traditional401k); setHealthInsurance(shared.healthInsurance); setOtherPretax(shared.otherPretax); });
+  useSharedInputs({ mode, annualSalary, hourlyRate, hoursPerWeek, weeksPerYear, filingStatus, taxYear, traditional401k, healthInsurance, otherPretax }, (shared) => { setMode(shared.mode); setAnnualSalary(shared.annualSalary); setHourlyRate(shared.hourlyRate); setHoursPerWeek(shared.hoursPerWeek); setWeeksPerYear(shared.weeksPerYear); setFilingStatus(shared.filingStatus); setTaxYear(shared.taxYear); setTraditional401k(shared.traditional401k); setHealthInsurance(shared.healthInsurance); setOtherPretax(shared.otherPretax); });
 
   const chartModel = useMemo(() => result ? salaryChart(result) : null, [result]);
 
@@ -80,7 +77,7 @@ export function SalaryCalculator() {
       validationError={error}
       share={<ShareBar
               slug="salary-hourly"
-              payload={{ mode, annualSalary, hourlyRate, hoursPerWeek, weeksPerYear, filingStatus, state, taxYear, traditional401k, healthInsurance, otherPretax }}
+              payload={{ mode, annualSalary, hourlyRate, hoursPerWeek, weeksPerYear, filingStatus, taxYear, traditional401k, healthInsurance, otherPretax }}
             />}
       title="Salary ↔ Hourly Calculator"
       description={calculators["salary-hourly"].subtitle}
@@ -88,6 +85,7 @@ export function SalaryCalculator() {
       inputs={
         <div className="space-y-4">
           <SegmentedControl
+            label="Convert"
             value={mode}
             onChange={setMode}
             options={[
@@ -114,16 +112,6 @@ export function SalaryCalculator() {
             ]}
           />
           <SelectField
-            id="state"
-            label="Tax scope"
-            value={state}
-            onChange={setState}
-            options={[{ value: "NONE", label: "State/local taxes excluded" }]}
-          />
-          <p className="rounded-xl bg-surface px-3 py-2 text-sm font-medium text-muted">
-            Tax year: {taxYear}
-          </p>
-          <SelectField
             id="year"
             label="Tax year"
             value={String(taxYear)}
@@ -144,7 +132,6 @@ export function SalaryCalculator() {
             </>
           ) : null}
           <CalculatorActions
-            calculateAriaLabel="Calculate salary and take-home pay"
             onCalculate={calculate}
             onReset={() => {
               setMode(defaults.mode);
@@ -153,19 +140,17 @@ export function SalaryCalculator() {
               setHoursPerWeek(defaults.hoursPerWeek);
               setWeeksPerYear(defaults.weeksPerYear);
               setFilingStatus(defaults.filingStatus);
-              setState(defaults.state);
               setTaxYear(defaults.taxYear);
               setTraditional401k(defaults.traditional401k);
               setHealthInsurance(defaults.healthInsurance);
               setOtherPretax(defaults.otherPretax);
               setFrequency("monthly");
-              markReset();
             }}
           />
         </div>
       }
       results={
-        !hasCalculated || !result || !selectedPeriod ? (
+        !result || !selectedPeriod ? (
           <EmptyResults slug="salary-hourly" labels={["Estimated take-home", "Gross pay", "Taxes"]} />
         ) : (
           <>
@@ -186,6 +171,7 @@ export function SalaryCalculator() {
             <div className="salary-frequency">
               <p className="mb-2 text-sm font-medium">Pay frequency</p>
               <SegmentedControl
+                label="Pay frequency"
                 value={frequency}
                 onChange={setFrequency}
                 options={[
@@ -210,7 +196,7 @@ export function SalaryCalculator() {
         )
       }
       analysis={
-        hasCalculated && result && selectedPeriod ? (
+        result && selectedPeriod ? (
           <>
             <ResultDetailSection
               title="Pay & tax breakdown"

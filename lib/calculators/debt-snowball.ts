@@ -22,7 +22,9 @@ export type DebtPayoffStep = {
 };
 
 export type DebtSnowballResult = {
-  status: "paid-off" | "horizon-exceeded";
+  status: "paid-off" | "non-amortizing" | "horizon-exceeded";
+  /** Interest the debts add in the first month; the budget must exceed this to make progress. */
+  startingMonthlyInterest: number;
   ledger: { month: number; interest: number; payment: number; unusedBudget: number; allocations: { id: string; interest: number; payment: number; balance: number }[] }[];
   totalDebt: number;
   months: number;
@@ -51,6 +53,11 @@ export function calculateDebtSnowball(input: DebtSnowballInput): DebtSnowballRes
   const series: DebtSnowballResult["series"] = [{ month: 0, total: totalDebt, balances: [...balances] }];
   const ledger: DebtSnowballResult["ledger"] = [];
   const payoffOrder: DebtPayoffStep[] = [];
+  const startingMonthlyInterest = input.debts.reduce((sum, debt) => sum + debt.balance * debt.rate / 1200, 0);
+  if (totalDebt > 0 && input.monthlyBudget <= startingMonthlyInterest) {
+    // Balances can never shrink in total, so simulating would only report runaway numbers.
+    return { status: "non-amortizing", startingMonthlyInterest, ledger, totalDebt, months: Infinity, totalInterest: 0, budgetTooLow: true, ordered, payoffOrder, series };
+  }
   let totalInterest = 0;
   let months = 0;
   while (balances.some(b => b > 0) && months < 600) {
@@ -75,5 +82,5 @@ export function calculateDebtSnowball(input: DebtSnowballInput): DebtSnowballRes
     series.push({ month: months, total: balances.reduce((s, b) => s + b, 0), balances: [...balances] });
   }
   const paid = balances.every(b => b === 0);
-  return { status: paid ? "paid-off" : "horizon-exceeded", ledger, totalDebt, months: paid ? months : Infinity, totalInterest, budgetTooLow: !paid, ordered, payoffOrder, series };
+  return { status: paid ? "paid-off" : "horizon-exceeded", startingMonthlyInterest, ledger, totalDebt, months: paid ? months : Infinity, totalInterest, budgetTooLow: !paid, ordered, payoffOrder, series };
 }

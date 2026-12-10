@@ -79,7 +79,7 @@ describe("design tokens", () => {
     expect(root).toMatch(/--surface-subtle:\s*#f5f5f4/i);
     expect(root).toMatch(/--text:\s*#111111/i);
     expect(root).toMatch(/--text-secondary:\s*#666666/i);
-    expect(root).toMatch(/--text-tertiary:\s*#8a8a8a/i);
+    expect(root).toMatch(/--text-tertiary:\s*#737373/i);
     expect(root).toMatch(/--border:\s*#e5e5e5/i);
     expect(root).toMatch(/--brand:\s*#111111/i);
     expect(root).toMatch(/--chart-primary:\s*#2563eb/i);

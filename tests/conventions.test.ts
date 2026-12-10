@@ -18,12 +18,20 @@ describe('calendar and numerical conventions', () => {
     expect(yearsToMonths(1 / 12)).toBe(1);
     expect(() => yearsToMonths(1.1)).toThrow();
   });
-  it.each(['abc100', '1e3', '12,34', '1.2.3', '', '-', 'Infinity'])('rejects malformed numeric text %s', raw => {
+  it.each(['abc100', '1e3', '12,34', '1.2.3', '', '-', 'Infinity', '10kk', '$$5'])('rejects malformed numeric text %s', raw => {
     expect(parseNumberInput(raw)).toBeNull();
   });
   it('retains decimals and validates grouping', () => {
     expect(parseNumberInput('1,234.56')).toBe(1234.56);
     expect(parseNumberInput('-.5')).toBe(-.5);
+  });
+  it('accepts common pasted decoration', () => {
+    expect(parseNumberInput('$1,000')).toBe(1000);
+    expect(parseNumberInput('6.5%')).toBe(6.5);
+    expect(parseNumberInput('1.5k')).toBe(1500);
+    expect(parseNumberInput('2M')).toBe(2000000);
+    expect(parseNumberInput('$')).toBeNull();
+    expect(parseNumberInput('k')).toBeNull();
   });
   it('handles losses and end-period contributions', () => {
     expect(futureValue({ presentValue: 100, monthlyContribution: 10, monthlyRate: -.1, periods: 2 })).toBeCloseTo(100, 10);
