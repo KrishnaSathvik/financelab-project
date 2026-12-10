@@ -8,7 +8,7 @@ export const homeGuides: GuideContent[] = [
   intro: 'Your mortgage payment can stay the same every month, but what it pays for changes. As the balance falls, less of each payment goes to interest. More goes toward owning your home outright.',
   takeaway: 'Your principal-and-interest payment can stay fixed while the split inside it changes. Taxes, insurance and other costs of owning a home are not part of that math.',
   category: 'Home & Mortgage', relatedCalculator: 'mortgage', calculatorAssociations: ['mortgage','loan-payoff','rent-vs-buy'], reviewedAt: '2026-12-10',
-  relatedGuides: ['loan-prepayments','apr-vs-apy','rent-vs-buy-costs'], ogHeadline: 'Where your mortgage payment goes', ogSubheadline: 'Principal, interest and the balance over time.', fixtureIds: ['mortgage'],
+  relatedGuides: ['15-vs-30-year-mortgage','loan-prepayments','rent-vs-buy-costs'], ogHeadline: 'Where your mortgage payment goes', ogSubheadline: 'Principal, interest and the balance over time.', fixtureIds: ['mortgage'],
   sections: [
     {id:'balance-and-payment',heading:'What you owe vs. what you pay',body:`Principal is the part of the loan you still owe. Interest is what the lender charges you to borrow it. Amortization is how your scheduled payments shrink the balance until the loan is paid off.
 
@@ -47,7 +47,7 @@ The schedule assumes a fixed rate, on-time monthly payments and no changes to th
   summary:'Follow the same starting money and monthly budget down two housing paths.',
   intro:'Rent and a mortgage payment don’t buy the same thing. A fair comparison tracks cash costs, debt left, home equity and investments on both paths.',
   takeaway:'MoneyBasis gives both paths the same starting money and the same monthly budget. Whichever path spends less on housing invests the difference. That includes the owner once the mortgage is paid off.',
-  category:'Home & Mortgage',relatedCalculator:'rent-vs-buy',calculatorAssociations:['rent-vs-buy','mortgage','net-worth'],reviewedAt:'2026-12-10',relatedGuides:['mortgage-amortization','net-worth','nominal-vs-real-return'],ogHeadline:'Rent, buy and the money between',ogSubheadline:'Cash costs, equity and two investment portfolios.',fixtureIds:['rent-buy-1','rent-buy-10','rent-buy-11','rent-buy-cheaper-owner','rent-buy-cheaper-renter'],
+  category:'Home & Mortgage',relatedCalculator:'rent-vs-buy',calculatorAssociations:['rent-vs-buy','mortgage','net-worth'],reviewedAt:'2026-12-10',relatedGuides:['how-much-house-can-i-afford','mortgage-amortization','net-worth'],ogHeadline:'Rent, buy and the money between',ogSubheadline:'Cash costs, equity and two investment portfolios.',fixtureIds:['rent-buy-1','rent-buy-10','rent-buy-11','rent-buy-cheaper-owner','rent-buy-cheaper-renter'],
   sections:[
     {id:'same-resources',heading:'Give both paths the same money',body:`The buying path spends cash on a down payment and closing costs. The renting path starts with that same amount invested. Otherwise, one side would have more money before either paid a housing bill.
 
