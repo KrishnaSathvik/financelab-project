@@ -72,7 +72,7 @@
   --control-height-sm: 36px;
   --control-height-md: 44px;
   --control-height-lg: 48px;
-  --calculator-form-width: 370px;
+  --calculator-form-width: 380px;
   --calculator-analysis-max: 1440px;
   --chart-height-lg: 380px;
   --chart-height-md: 320px;
@@ -161,6 +161,7 @@
   --color-primary-hover: var(--brand-hover);
   --color-primary-soft: var(--brand-soft);
   --color-positive: var(--success);
+  --color-positive-soft: var(--success-soft);
   --color-negative: var(--error);
   --color-warning: var(--warning);
   --color-border: var(--border);
@@ -427,7 +428,7 @@ h1, h2, h3 {
 }
 .row-editor {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(90px, 120px) 44px;
+  grid-template-columns: minmax(0, 1fr) minmax(84px, 104px) 44px;
   gap: 8px;
   align-items: start;
 }
@@ -597,7 +598,7 @@ h1, h2, h3 {
 }
 @media (min-width: 1280px) {
   .calculator-workspace {
-    grid-template-columns: clamp(330px, 26vw, var(--calculator-form-width)) minmax(0, 1fr);
+    grid-template-columns: clamp(360px, 28vw, var(--calculator-form-width)) minmax(0, 1fr);
     gap: 24px;
   }
 }
@@ -607,7 +608,7 @@ h1, h2, h3 {
     padding: 20px;
   }
   .row-editor {
-    grid-template-columns: minmax(0, 1fr) minmax(88px, 110px) 44px;
+    grid-template-columns: minmax(0, 1fr) minmax(84px, 104px) 44px;
     gap: 8px;
   }
 }
@@ -691,21 +692,6 @@ article section[id],
 details[id] {
   scroll-margin-top: 90px;
 }
-@media (min-width: 1101px) {
-  .debt-editor {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(
-        0,
-        0.65fr
-      ) minmax(0, 0.9fr) 44px;
-  }
-  .debt-editor .debt-name {
-    grid-column: auto;
-  }
-  .debt-remove {
-    grid-column: 5;
-  }
-}
-
 /* Final UI pass: readable workspaces and touch controls at intermediate widths. */
 .calculator-header { position: relative; }
 .calculator-summary p { overflow-wrap: anywhere; }
@@ -1830,7 +1816,7 @@ button { min-width: 44px; }
 .chart-stage[data-chart-kind="horizontal"][data-point-count="2"] { height: 160px; }
 .chart-stage[data-chart-kind="horizontal"][data-point-count="3"] { height: 180px; }
 
-@media (max-width: 639px) { .salary-frequency > div { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+
 
 /* Results render live; the "See results" shortcut is only needed when the
    form and results are stacked. */
@@ -1847,3 +1833,5 @@ button { min-width: 44px; }
 @media (min-width: 1280px) {
   .tools-grid.tools-grid-home { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
+
+.period-metrics dd.period-gross { margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted); }

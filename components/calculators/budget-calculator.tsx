@@ -1,7 +1,7 @@
 "use client";
 
 import { InteractiveChart } from "@/components/charts/interactive-chart";
-import { budgetChart, budgetAllocation } from "@/lib/chart-data/adapters";
+import { budgetChart } from "@/lib/chart-data/adapters";
 
 import { Plus, X } from "lucide-react";
 import { evaluateCalculation } from "@/lib/calculation-result";
@@ -34,7 +34,6 @@ export function BudgetCalculator() {
   useSharedInputs({ monthlyIncome, categories }, (shared) => { update(shared); });
 
   const chartModel = useMemo(() => result ? budgetChart(result) : null, [result]);
-  const allocationModel = useMemo(() => result ? budgetAllocation(result) : null, [result]);
 
   return (
     <CalculatorFrame
@@ -111,15 +110,14 @@ export function BudgetCalculator() {
         ) : (
           <>
             <HeroResult
-              label="Remaining cash flow"
-              value={formatMoney(result.surplus)}
+              label={result.surplus >= 0 ? "Left over each month" : "Short each month"}
+              value={formatMoney(Math.abs(result.surplus))}
               unit="/ month"
-              note={`${formatPercent(result.remainingIncomeRate)} remaining-income rate`}
+              note={result.surplus >= 0 ? undefined : "Your expenses are more than your income."}
               tone={result.surplus >= 0 ? "positive" : "negative"}
               stats={[
                 { label: "Income", value: formatMoney(monthlyIncome) },
                 { label: "Expenses", value: formatMoney(result.expenses), tone: "negative" },
-                { label: "Remaining-income rate", value: formatPercent(result.remainingIncomeRate) },
               ]}
             />
             <ProgressBar
@@ -127,10 +125,7 @@ export function BudgetCalculator() {
               leftLabel={`${formatPercent(result.spentPercent, 0)} spent`}
               rightLabel={`${formatPercent(result.remainingIncomeRate, 0)} remaining`}
             />
-            <div className="analysis-split">
-              <InteractiveChart model={chartModel!} />
-              <InteractiveChart model={allocationModel!} />
-            </div>
+            <InteractiveChart model={chartModel!} />
           </>
         )
       }
@@ -163,15 +158,6 @@ export function BudgetCalculator() {
                 }))}
               />
             </ResultDetailSection>
-            <div className="rounded-2xl border border-border bg-card p-5 text-sm shadow-[var(--shadow)]">
-              <p className="font-semibold">Useful insights</p>
-              <p className="mt-1 text-xs text-muted">Not financial advice — these are just the numbers you entered.</p>
-              <ul className="mt-3 space-y-2 text-muted">
-                {result.insights.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
           </>
         ) : null
       }

@@ -7,7 +7,7 @@ export function formatMoney(value: number | null, options?: { compact?: boolean;
     return `${sign}$${(abs / 1_000_000).toFixed(2)}M`;
   }
 
-  const digits = options?.cents ? 2 : abs >= 100 ? 0 : 2;
+  const digits = options?.cents ? 2 : abs >= 100 || Number.isInteger(value) ? 0 : 2;
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",

@@ -9,7 +9,7 @@ export function retirementChart(result: RetirementResult): ChartModel {
   const depleted = result.drawdownStatus === "depleted";
   return {
     title: "Portfolio over time",
-    summary: `${money(result.nestEgg)} at age ${last.age}. ${depleted ? `Portfolio reaches $0 at age ${drawdown.at(-1)!.age}.` : "Balance remains at selected horizon."} Illustration under selected assumptions, not a probability of success.`,
+    summary: `${money(result.nestEgg)} at age ${last.age}. ${depleted ? `Savings run out around age ${Math.floor(drawdown.at(-1)!.age)}.` : `Savings last through age ${drawdown.at(-1)!.age}.`} An illustration from your assumptions, not a guarantee.`,
     views: [
       {
         id: "growth",
@@ -45,7 +45,7 @@ export function retirementChart(result: RetirementResult): ChartModel {
         })),
         markers: [
           { index: 0, label: "Retirement", chip: `Retirement age: ${drawdown[0]?.age ?? ""}`, emphasis: true, style: "solid" },
-          { index: drawdown.length - 1, label: depleted ? `Portfolio reaches $0 at age ${Number(drawdown.at(-1)!.age.toFixed(1))}` : "Selected horizon", chip: depleted ? `Depleted: age ${Number(drawdown.at(-1)!.age.toFixed(1))}` : "Selected horizon", emphasis: true, style: "dashed" },
+          { index: drawdown.length - 1, label: depleted ? `Savings run out · age ${Math.floor(drawdown.at(-1)!.age)}` : `Age ${drawdown.at(-1)!.age}`, chip: depleted ? `Runs out: age ${Math.floor(drawdown.at(-1)!.age)}` : `Age ${drawdown.at(-1)!.age}`, emphasis: true, style: "dashed" },
         ],
       },
     ],

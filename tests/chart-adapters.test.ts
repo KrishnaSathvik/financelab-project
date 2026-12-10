@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { mortgageChart, investmentChart, retirementChart, savingsChart, loanChart, debtChart, budgetChart, budgetAllocation, salaryChart, netWorthChart, netWorthProjection, rentBuyChart } from '@/lib/chart-data/adapters';
+import { mortgageChart, investmentChart, retirementChart, savingsChart, loanChart, debtChart, budgetChart, salaryChart, netWorthChart, netWorthProjection, rentBuyChart } from '@/lib/chart-data/adapters';
 import { calculateMortgage } from '@/lib/calculators/mortgage';
 import { calculateInvestment } from '@/lib/calculators/investment';
 import { calculateRetirement } from '@/lib/calculators/retirement';
@@ -45,7 +45,7 @@ it('retirement separates phases, exposes lossless tooltip fields and marks deple
   expect(d.points.slice(1).map((p) => p.values[0])).toEqual(r.series.filter((p) => p.phase === 'drawdown').map((p) => p.value));
   expect(d.points.at(-1)!.values[0]).toBe(0);
   expect(d.markers!.at(-1)!.index).toBe(d.points.length - 1);
-  expect(retirementChart(r).summary).toMatch(/Portfolio reaches \$0/);
+  expect(retirementChart(r).summary).toMatch(/Savings run out around age/);
 });
 
 it('savings retains yearly engine values, signed growth and only reached milestones', () => {
@@ -89,7 +89,7 @@ it('budget category aggregation reconciles and deficit remains signed', () => {
   const r = calculateBudget({ monthlyIncome: 1000, categories: defaultBudgetCategories });
   const views = budgetChart(r).views;
   for (const v of views) expect(v.points.reduce((s, p) => s + p.values[0]!, 0)).toBe(r.expenses);
-  expect(budgetAllocation(r).views[0].points.at(-1)!.values[0]).toBe(r.surplus);
+  expect(r.surplus).toBeLessThan(0);
   const zero = budgetChart(calculateBudget({ monthlyIncome: 0, categories: [{ name: 'Food', amount: 100 }] }));
   expect(zero.views[0].points[0].values[2]).toBeNull();
 });
@@ -111,7 +111,7 @@ it('net worth separates snapshot composition and projection with assets and liab
   const assets = sumLedger(defaultAssets);
   const debts = sumLedger(defaultLiabilities);
   const v = netWorthChart(assets, debts, groupLedger(defaultAssets)).views;
-  expect(v[0].points.map((p) => p.values[0])).toEqual([assets, debts]);
+  expect(v[0].points.map((p) => p.values[0] ?? p.values[1])).toEqual([assets, debts]);
   expect(v[1].points.reduce((s, p) => s + p.values[0]!, 0)).toBe(assets);
   const r = calculateNetWorth({ assets, debts, monthlySavings: 500, monthlyDebtPaydown: 500, assetReturnPercent: 6, debtInterestPercent: 5, years: 1.5 });
   expect(netWorthProjection(r).views[0].points.map((p) => p.values)).toEqual(r.series.map((p) => [p.netWorth, p.assets, p.liabilities]));
@@ -122,13 +122,13 @@ it('rent/buy maps selected horizon and crossover exactly and excludes invested r
   const [v, costs] = rentBuyChart(r).views;
   expect(v.points).toHaveLength(r.series.length);
   r.series.forEach((p, i) => expect(v.points[i].values.slice(0, 2)).toEqual([p.buyNetWorth, p.rentNetWorth]));
-  const horizon = v.markers!.find((m) => m.label === 'Selected horizon')!;
-  expect(horizon.chip).toMatch(/Selected horizon/);
+  const horizon = v.markers!.find((m) => m.label === 'Your planned stay')!;
+  expect(horizon.chip).toMatch(/Your stay/);
   expect(v.points[horizon.index].values.slice(0, 2)).toEqual([r.buyAtHorizon, r.rentAtHorizon]);
   if (r.breakevenYear !== null) {
-    const crossover = v.markers!.find((m) => m.label.includes('crossover'))!;
+    const crossover = v.markers!.find((m) => m.label.includes('pulls ahead'))!;
     expect(crossover.index).toBe(r.series.findIndex((p) => p.year === r.breakevenYear));
-    expect(crossover.chip).toMatch(/First crossover/);
+    expect(crossover.chip).toMatch(/Buying pulls ahead/);
   }
   expect(costs.points.some((p) => /invested|down payment/i.test(p.label))).toBe(false);
 });

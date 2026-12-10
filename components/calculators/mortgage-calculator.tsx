@@ -180,11 +180,11 @@ export function MortgageCalculator() {
                   ? "All-cash purchase: no mortgage payment. Only entered taxes and fees are included."
                   : result.hasExtraCosts
                     ? `Principal & interest ${formatMoney(result.monthlyPrincipalAndInterest)} plus ${formatMoney(result.estimatedMonthlyCost - result.monthlyPrincipalAndInterest)} in taxes, insurance and fees.`
-                    : "Principal and interest only. Add property tax, insurance and fees for a fuller estimate."
+                    : "Principal and interest only. Add property tax, insurance and fees below for the full monthly cost."
               }
               stats={[
                 { label: "Loan amount", value: formatMoney(result.loanAmount) },
-                { label: "Principal & interest", value: formatMoney(result.monthlyPrincipalAndInterest) },
+                ...(result.hasExtraCosts ? [{ label: "Principal & interest", value: formatMoney(result.monthlyPrincipalAndInterest) }] : []),
                 { label: "Total interest", value: formatMoney(result.totalInterest) },
                 { label: "Total principal + interest", value: formatMoney(result.totalCost) },
               ]}

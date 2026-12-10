@@ -97,22 +97,21 @@ export function SavingsGoalCalculator() {
         ) : (
           <>
             <HeroResult
-              label="Monthly contribution"
+              label="Save each month"
               value={result.alreadyThere && result.noMoreDepositsRequired ? "Achieved today" : result.noMoreDepositsRequired ? "No deposits needed" : formatMoney(result.monthlyRequired)}
               unit={result.noMoreDepositsRequired ? undefined : "/ month"}
-              note={`${goalName}. ${result.alreadyThere ? "Your current balance meets the goal today." : result.noMoreDepositsRequired ? "Projected growth reaches the future goal; it has not been achieved today." : "Nominal goal; deposits occur at the end of each month."}${result.alreadyThere && !result.noMoreDepositsRequired ? " Deposits are still needed to offset the assumed losses before the target date." : ""}`}
+              note={`${goalName}. ${result.alreadyThere ? "Your current balance meets the goal today." : result.noMoreDepositsRequired ? "Projected growth reaches the future goal; it has not been achieved today." : "Assumes you save at the end of each month."}${result.alreadyThere && !result.noMoreDepositsRequired ? " Deposits are still needed to offset the assumed losses before the target date." : ""}`}
               tone="positive"
               stats={[
-                { label: "Current savings", value: formatMoney(alreadySaved) },
+                ...(!result.noMoreDepositsRequired ? [{ label: "Total you’ll deposit", value: formatMoney(result.monthlyRequired * Math.round(years * 12)) }] : []),
                 { label: "Estimated growth", value: formatMoney(result.interestEarned), tone: result.interestEarned < 0 ? "negative" : "positive" },
                 { label: "Target date", value: formatMonthYear(targetDate) },
-                { label: "Goal", value: formatMoney(goalAmount) },
               ]}
             />
             <ProgressBar
               percent={result.progressPercent}
-              leftLabel={formatMoney(alreadySaved)}
-              rightLabel={formatMoney(goalAmount)}
+              leftLabel={`${formatMoney(alreadySaved)} saved so far`}
+              rightLabel={`Goal ${formatMoney(goalAmount)}`}
             />
             <InteractiveChart model={chartModel!} />
           </>
@@ -123,7 +122,6 @@ export function SavingsGoalCalculator() {
           <>
             <ResultDetailSection
               title="Savings timeline"
-              kicker={`Goal date ${formatMonthYear(targetDate)}`}
               description="Deposits, modeled growth, and progress toward the goal, including the selected target date."
             >
               <ResultDataTable

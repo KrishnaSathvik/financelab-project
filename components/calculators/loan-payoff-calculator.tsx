@@ -176,7 +176,7 @@ export function LoanPayoffCalculator() {
         ) : (
           <>
             <HeroResult
-              label="Estimated debt-free"
+              label={extraPayment > 0 || oneTimeExtra > 0 ? "Debt-free with extra payments" : "Estimated debt-free"}
               value={
                 Number.isFinite(result.accelerated.months)
                   ? formatMonthYear(payoffDate, "long")
@@ -187,20 +187,14 @@ export function LoanPayoffCalculator() {
                   ? "Payment does not reduce the remaining debt. The chart includes unpaid interest."
                   : result.accelerated.status === "horizon-exceeded"
                     ? "Payoff was not reached within 1,200 months. Totals cover only the modeled period."
-                    : "Payments stop at payoff, including the final partial payment."
+                    : `${formatDurationLong(result.accelerated.months)} from now, if payments start next month.`
               }
               tone="positive"
               stats={[
                 {
-                  label: result.accelerated.status === "paid-off" ? "Total interest" : "Interest through horizon",
+                  label: result.accelerated.status === "paid-off" ? "Total interest you’ll pay" : "Interest through horizon",
                   value: Number.isFinite(result.accelerated.interest)
                     ? formatMoney(result.accelerated.interest)
-                    : "—",
-                },
-                {
-                  label: "Time remaining",
-                  value: Number.isFinite(result.accelerated.months)
-                    ? formatDurationLong(result.accelerated.months)
                     : "—",
                 },
                 {
@@ -223,18 +217,19 @@ export function LoanPayoffCalculator() {
             />
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl border border-border bg-card p-4">
-                <p className="text-xs text-muted">Current payment</p>
+                <p className="text-xs text-muted">Current payment only</p>
                 <p className="mt-1 text-lg font-semibold">
                   {formatMoney(monthlyPayment)}/mo
                 </p>
                 <p className="mt-1 text-sm text-muted">
                   {Number.isFinite(result.standard.months)
                     ? formatDurationLong(result.standard.months)
-                    : result.standard.status === "non-amortizing" ? "Non-amortizing" : "Beyond 1,200 months"}
+                    : result.standard.status === "non-amortizing" ? "Never pays off" : "Beyond 1,200 months"}
+                  {Number.isFinite(result.standard.interest) ? ` · ${formatMoney(result.standard.interest)} interest` : ""}
                 </p>
               </div>
               <div className="rounded-2xl border border-primary/30 bg-card p-4">
-                <p className="text-xs text-muted">Payment + extra</p>
+                <p className="text-xs text-muted">With extra payment</p>
                 <p className="mt-1 text-lg font-semibold text-primary">
                   {formatMoney(monthlyPayment + extraPayment)}/mo
                 </p>
@@ -242,15 +237,10 @@ export function LoanPayoffCalculator() {
                   {Number.isFinite(result.accelerated.months)
                     ? formatDurationLong(result.accelerated.months)
                     : "—"}
+                  {Number.isFinite(result.accelerated.interest) ? ` · ${formatMoney(result.accelerated.interest)} interest` : ""}
                 </p>
               </div>
             </div>
-            {Number.isFinite(result.accelerated.months) ? (
-              <p className="text-sm text-muted">
-                Estimated payoff:{" "}
-                {formatMonthYear(payoffDate, "long")} (assuming payments begin next month)
-              </p>
-            ) : null}
             <InteractiveChart model={chartModel!} />
           </>
         )
@@ -260,37 +250,8 @@ export function LoanPayoffCalculator() {
           <>
             <ResultDetailSection
               title="Payoff schedule"
-              description="Compare the current plan with extra payments, then inspect the extra-payment schedule by year."
+              description="Payments, principal, interest and remaining balance with your extra payment included."
             >
-              <ResultDataTable
-                caption="Current plan versus extra-payment plan"
-                columns={[
-                  { key: "plan", label: "Plan" },
-                  { key: "date", label: "Payoff" },
-                  { key: "interest", label: "Total interest", tone: "interest" },
-                  { key: "time", label: "Time" },
-                ]}
-                rows={[
-                  {
-                    key: "current",
-                    cells: {
-                      plan: "Current plan",
-                      date: Number.isFinite(result.standard.months) ? formatDurationLong(result.standard.months) : result.standard.status === "non-amortizing" ? "Non-amortizing" : "Beyond 1,200 months",
-                      interest: Number.isFinite(result.standard.interest) ? moneyCell(result.standard.interest, false) : "—",
-                      time: Number.isFinite(result.standard.months) ? formatDurationLong(result.standard.months) : "—",
-                    },
-                  },
-                  {
-                    key: "extra",
-                    cells: {
-                      plan: "Extra-payment plan",
-                      date: Number.isFinite(result.accelerated.months) ? formatDurationLong(result.accelerated.months) : "—",
-                      interest: Number.isFinite(result.accelerated.interest) ? moneyCell(result.accelerated.interest, false) : "—",
-                      time: Number.isFinite(result.monthsSaved) ? `${formatDurationLong(result.monthsSaved)} saved` : "—",
-                    },
-                  },
-                ]}
-              />
               {result.accelerated.schedule.length ? (
                 <LoanScheduleTable schedule={result.accelerated.schedule} />
               ) : null}

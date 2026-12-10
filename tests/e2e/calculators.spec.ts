@@ -37,8 +37,8 @@ for (const slug of slugs) test(`${slug} calculates without browser errors`, asyn
       }
       expect(chart!.width).toBeGreaterThan(slug === 'budget' ? 280 : 700);
       if (slug === 'rent-vs-buy') {
-        await expect(page.locator('.chart-chips')).toContainText('Selected horizon');
-        await expect(page.locator('.chart-chips')).toContainText('First crossover');
+        await expect(page.locator('.chart-chips')).toContainText('Your stay');
+        await expect(page.locator('.chart-chips')).toContainText('Buying pulls ahead');
       }
     }
     if (width === 1024) {
@@ -122,7 +122,8 @@ test('retirement inflation changes spending basis and target comparison', async 
   await page.goto('/calculators/retirement');
   await calculate(page);
   const results = page.getByRole('region', { name: 'Calculation results' });
-  await expect(results).toContainText('Spending at retirement (future dollars)');
+  await expect(results).toContainText('Your spending at 65');
+  await expect(results).toContainText('$9,493/mo');
   await page.getByRole('button', { name: 'Show advanced options' }).click();
   await page.getByRole('textbox', { name: 'Inflation', exact: true }).fill('3');
   await expect(results).toContainText('$11,255');

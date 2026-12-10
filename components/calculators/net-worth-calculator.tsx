@@ -217,7 +217,7 @@ export function NetWorthCalculator() {
               label="Current net worth"
               value={formatMoney(snapshot.current)}
               tone={snapshot.current >= 0 ? "positive" : "negative"}
-              note="Current net worth is total assets minus total liabilities. Future projections, if shown, depend on separate assumptions."
+              note="What you own minus what you owe."
               stats={[
                 { label: "Total assets", value: formatMoney(totalAssets) },
                 {
@@ -321,7 +321,7 @@ export function NetWorthCalculator() {
                 </div>
               ) : (
                 <p className="mt-2 text-sm text-muted">
-                  Current net worth stays separate from any future projection.
+                  Choose “Project” to estimate how your net worth could grow with monthly saving and debt payments.
                 </p>
               )}
             </div>
@@ -332,7 +332,7 @@ export function NetWorthCalculator() {
         snapshot ? (
           <ResultDetailSection
               title="Assets & liabilities"
-              description="The current balance sheet behind net worth. Projection, if enabled, stays separate."
+              description="Everything you entered, by type."
             >
               <div className="grid gap-6 sm:grid-cols-2">
                 <ResultDataTable
@@ -343,7 +343,7 @@ export function NetWorthCalculator() {
                   ]}
                   rows={assets.filter((item) => item.amount).map((item) => ({
                     key: item.id,
-                    cells: { name: item.name, amount: moneyCell(item.amount, false) },
+                    cells: { name: itemLabel(item), amount: moneyCell(item.amount, false) },
                   }))}
                 />
                 <ResultDataTable
@@ -354,7 +354,7 @@ export function NetWorthCalculator() {
                   ]}
                   rows={liabilities.filter((item) => item.amount).map((item) => ({
                     key: item.id,
-                    cells: { name: item.name, amount: moneyCell(item.amount, false) },
+                    cells: { name: itemLabel(item), amount: moneyCell(item.amount, false) },
                   }))}
                 />
               </div>
@@ -363,6 +363,18 @@ export function NetWorthCalculator() {
       }
     />
   );
+}
+
+const groupLabels: Record<string, string> = {
+  Cash: "Cash & savings",
+  Investments: "Brokerage",
+  Vehicles: "Vehicle",
+};
+
+/** The name shown for a row: its custom name for "Other" types, otherwise the type itself. */
+function itemLabel(item: LedgerItem) {
+  if (item.group.startsWith("Other") && item.name.trim()) return item.name.trim();
+  return groupLabels[item.group] ?? item.group;
 }
 
 function LedgerRow({
@@ -387,13 +399,7 @@ function LedgerRow({
         >
           {groups.map((group) => (
             <option key={group} value={group}>
-              {(
-                {
-                  Cash: "Cash / savings",
-                  Investments: "Brokerage",
-                  Vehicles: "Vehicle",
-                } as Record<string, string>
-              )[group] ?? group}
+              {groupLabels[group] ?? group}
             </option>
           ))}
         </select>
@@ -412,13 +418,13 @@ function LedgerRow({
         invalid={!Number.isFinite(item.amount)}
         onChange={(amount) => onChange({ amount })}
         className="field-control h-12 rounded-xl border border-border bg-card px-3 text-base tabular-nums"
-        aria-label={`${item.name || "Item"} value`}
+        aria-label={`${itemLabel(item)} value`}
       />
       <button
         type="button"
         className="inline-flex h-12 w-11 items-center justify-center rounded-xl border border-border"
         onClick={onRemove}
-        aria-label={`Remove ${item.name || "item"}`}
+        aria-label={`Remove ${itemLabel(item)}`}
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>

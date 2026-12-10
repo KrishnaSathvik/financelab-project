@@ -41,7 +41,7 @@ export function savingsChart(result: SavingsGoalResult): ChartModel {
           ...result.milestones.flatMap((milestone) => {
             if (milestone.year === null) return [];
             const index = points.findIndex((point) => point.year === milestone.year);
-            return index > 0 && index < points.length - 1 ? [{ index, label: `${milestone.percent}% reached`, style: "dashed" as const }] : [];
+            return index > 0 && index < points.length - 1 ? [{ index, label: `${milestone.percent}% of goal`, chip: `${milestone.percent}% of goal`, style: "dashed" as const }] : [];
           }),
           { index: points.length - 1, label: "Goal date", chip: "Goal date", emphasis: true, style: "solid" },
         ],

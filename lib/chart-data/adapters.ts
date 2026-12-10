@@ -1,4 +1,4 @@
-export { budgetAllocation, budgetChart } from "./budget";
+export { budgetChart } from "./budget";
 export { investmentChart } from "./compound-interest";
 export { debtChart } from "./debt";
 export { loanChart } from "./loan-payoff";

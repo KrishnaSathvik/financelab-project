@@ -58,6 +58,11 @@ export function DebtSnowballCalculator() {
     () => evaluateCalculation(() => calculateDebtSnowball({ monthlyBudget, debts, method })),
     [monthlyBudget, debts, method],
   );
+  const otherMethod = method === "snowball" ? "avalanche" : "snowball";
+  const alternative = useMemo(
+    () => evaluateCalculation(() => calculateDebtSnowball({ monthlyBudget, debts, method: otherMethod })).result,
+    [monthlyBudget, debts, otherMethod],
+  );
   const today = useToday();
   const payoffDate = today && addCalendarMonths(today, Number.isFinite(result?.months) ? result!.months : 0);
 
@@ -173,15 +178,15 @@ export function DebtSnowballCalculator() {
               />
               {(
                 [
-                  ["balance", "Balance", "1"],
-                  ["rate", "APR %", "0.01"],
-                  ["minimumPayment", "Minimum payment", "1"],
+                  ["balance", "Balance", "1", "Balance"],
+                  ["rate", "APR %", "0.01", "APR %"],
+                  ["minimumPayment", "Minimum payment", "1", "Min. payment"],
                 ] as const
-              ).map(([field, label, step]) => (
+              ).map(([field, label, step, hint]) => (
                 <NumberInput
                   key={field}
                   step={step}
-                  placeholder={label}
+                  placeholder={hint}
                   aria-label={`New debt ${label}`}
                   value={draft[field]}
                   invalid={field === "balance" && !!draftError}
@@ -265,19 +270,20 @@ export function DebtSnowballCalculator() {
                     : `Payoff date ${formatMonthYear(payoffDate)}`
               }
               stats={[
-                { label: "Selected method", value: method === "snowball" ? "Snowball" : "Avalanche" },
                 {
                   label: "Starting debt",
                   value: formatMoney(result.totalDebt),
                 },
                 {
-                  label: "Interest paid",
+                  label: `Interest paid (${method})`,
                   value: result.budgetTooLow ? "—" : formatMoney(result.totalInterest),
                 },
-                {
-                  label: "Monthly budget",
-                  value: formatMoney(monthlyBudget),
-                },
+                ...(alternative && !alternative.budgetTooLow && !result.budgetTooLow
+                  ? [{
+                      label: `Interest with ${otherMethod}`,
+                      value: formatMoney(alternative.totalInterest),
+                    }]
+                  : []),
               ]}
             />
             {result.series.length > 1 && !result.budgetTooLow ? (
@@ -285,7 +291,7 @@ export function DebtSnowballCalculator() {
             ) : null}
             <ResultDetailSection
               title="Debt payoff timeline"
-              description="Payoff events are listed first. Monthly remaining balances stay available for inspection without dumping the full ledger."
+              description="The order your debts are paid off, and when."
             >
               <div className="payoff-timeline">
                 <ol>{result.payoffOrder.map((item, index) => {
@@ -302,7 +308,7 @@ export function DebtSnowballCalculator() {
         result && result.series.length > 1 ? (
           <ResultDetailSection
             title="Monthly remaining balances"
-            description="Inspect remaining total debt by year without dumping the full ledger into the summary."
+            description="Total debt left at the end of each month, one year at a time."
           >
             <DebtMonthlyBalances series={result.series} />
           </ResultDetailSection>

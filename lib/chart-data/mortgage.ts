@@ -8,7 +8,7 @@ export function mortgageChart(result: MortgageResult): ChartModel {
     title: "Loan balance over time",
     summary: result.status === "no-loan"
       ? "No mortgage balance: this is an all-cash purchase."
-      : `Balance declines from ${money(result.loanAmount)} to ${money(paidOff)} over ${result.years.length} years.`,
+      : `Balance falls from ${money(result.loanAmount)} to ${money(Math.max(0, Math.round(paidOff)))} over ${result.years.length} years.`,
     views: [
       {
         id: "balance",

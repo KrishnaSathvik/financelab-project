@@ -3,20 +3,17 @@ import type { ChartModel } from "./types";
 import { money } from "./helpers";
 
 export function rentBuyChart(result: RentVsBuyResult): ChartModel {
-  const lead = result.difference === 0
-    ? `At year ${result.yearsToStay}, the two positions are the same.`
-    : `Under these assumptions, the ${result.difference > 0 ? "buyer" : "renter"} position is approximately ${money(Math.abs(result.difference))} higher at year ${result.yearsToStay}.`;
   return {
     title: "Net position over time",
-    summary: `Compare estimated buyer and renter positions under the same resources. ${lead} Any first crossover can reverse later.`,
+    summary: `Estimated wealth on each path, year by year. After ${result.yearsToStay} years: ${money(result.buyAtHorizon)} if you buy, ${money(result.rentAtHorizon)} if you rent. The solid line marks how long you plan to stay.`,
     views: [
       {
         id: "position",
         label: "Net position",
         kind: "line",
         columns: [
-          { label: "Buyer net position", tone: "primary" },
-          { label: "Renter net position", tone: "growth" },
+          { label: "If you buy", tone: "primary" },
+          { label: "If you rent", tone: "growth" },
           { label: "Difference", plot: false },
         ],
         points: result.series.map((point) => ({
@@ -25,10 +22,10 @@ export function rentBuyChart(result: RentVsBuyResult): ChartModel {
           values: [point.buyNetWorth, point.rentNetWorth, point.buyNetWorth - point.rentNetWorth],
         })),
         markers: [
-          { index: result.series.findIndex((point) => point.year === result.yearsToStay), label: "Selected horizon", chip: `Selected horizon: ${result.yearsToStay} years`, style: "solid" },
+          { index: result.series.findIndex((point) => point.year === result.yearsToStay), label: "Your planned stay", chip: `Your stay: ${result.yearsToStay} years`, style: "solid" },
           ...(result.breakevenYear === null
             ? []
-            : [{ index: result.series.findIndex((point) => point.year === result.breakevenYear), label: `Estimated crossover · Year ${result.breakevenYear}`, chip: `First crossover: Year ${result.breakevenYear}`, style: "dashed" as const }]),
+            : [{ index: result.series.findIndex((point) => point.year === result.breakevenYear), label: `Buying pulls ahead · Year ${result.breakevenYear}`, chip: `Buying pulls ahead: Year ${result.breakevenYear}`, style: "dashed" as const }]),
         ],
       },
       {

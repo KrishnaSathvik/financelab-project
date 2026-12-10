@@ -10,7 +10,7 @@ describe("responsive container tokens", () => {
     expect(root).toMatch(/--container-product:\s*1440px/);
     expect(root).toMatch(/--container-reference:\s*1180px/);
     expect(root).toMatch(/--container-article:\s*1120px/);
-    expect(root).toMatch(/--calculator-form-width:\s*370px/);
+    expect(root).toMatch(/--calculator-form-width:\s*380px/);
     expect(root).toMatch(/--chart-height-lg:\s*380px/);
     expect(root).toMatch(/--chart-height-sm:\s*250px/);
   });
@@ -22,7 +22,7 @@ describe("responsive container tokens", () => {
     expect(css).not.toMatch(/\.site-container\s*\{[\s\S]*?1200px/);
     expect(css).not.toMatch(/\.calculator-workspace\s*\{[\s\S]*?max-width:\s*1180px/);
     expect(css).toMatch(/\.calculator-workspace\s*\{[\s\S]*?align-items:\s*start/);
-    expect(css).toMatch(/grid-template-columns:\s*clamp\(330px,\s*26vw,\s*var\(--calculator-form-width\)\)/);
+    expect(css).toMatch(/grid-template-columns:\s*clamp\(360px,\s*28vw,\s*var\(--calculator-form-width\)\)/);
   });
 
   it("keeps reading widths narrower than product shells", () => {

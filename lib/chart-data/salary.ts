@@ -7,14 +7,14 @@ export function salaryChart(result: SalaryResult): ChartModel {
   const parts: { label: string; tone: ChartColumn["tone"]; amount: number }[] = [
     { label: "Estimated take-home", tone: "primary", amount: result.netAnnual },
     { label: "Federal income tax", tone: "cost", amount: result.federalTax },
-    { label: "Social Security", tone: "cost", amount: result.socialSecurity },
-    { label: "Medicare", tone: "cost", amount: medicareBase },
+    { label: "Social Security", tone: "retirement", amount: result.socialSecurity },
+    { label: "Medicare", tone: "neutral", amount: medicareBase },
   ];
-  if (result.additionalMedicare > 0) parts.push({ label: "Additional Medicare", tone: "cost", amount: result.additionalMedicare });
-  if (result.pretax > 0) parts.push({ label: "Qualifying pretax", tone: "neutral", amount: result.pretax });
+  if (result.additionalMedicare > 0) parts.push({ label: "Additional Medicare", tone: "savings", amount: result.additionalMedicare });
+  if (result.pretax > 0) parts.push({ label: "Pretax deductions", tone: "growth", amount: result.pretax });
   return {
     title: "Pay breakdown",
-    summary: `${result.taxYear} federal estimate. ${money(result.annualSalary)} gross becomes ${money(result.netAnnual)} estimated take-home after federal tax, employee FICA${result.pretax > 0 ? ", and qualifying pretax deductions" : ""}. State and local taxes are excluded.`,
+    summary: `${money(result.annualSalary)} a year before tax becomes about ${money(result.netAnnual)} take-home after federal income tax, Social Security and Medicare${result.pretax > 0 ? " and pretax deductions" : ""}.`,
     views: [
       {
         id: "pay",

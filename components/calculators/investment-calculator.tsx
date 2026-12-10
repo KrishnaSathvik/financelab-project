@@ -158,9 +158,8 @@ export function InvestmentCalculator() {
               note={`in ${years} years`}
               stats={[
                 { label: "Starting amount", value: formatMoney(startingAmount) },
-                { label: "Contributions", value: formatMoney(result.totalContributed - startingAmount) },
+                { label: "Monthly contributions", value: formatMoney(result.totalContributed - startingAmount) },
                 { label: "Modeled growth", value: formatMoney(result.interestEarned), tone: result.interestEarned < 0 ? "negative" : "positive" },
-                { label: "Years", value: String(years) },
               ]}
             />
             {inflationPercent !== 0 ? (

@@ -24,7 +24,7 @@ const defaults = {
   monthlyContribution: 800,
   annualReturnPercent: 7,
   monthlyNeed: 4000,
-  inflationPercent: 0,
+  inflationPercent: 2.5,
   contributionIncreasePercent: 0,
   withdrawalRatePercent: 4,
   lifeExpectancy: 90,
@@ -241,7 +241,7 @@ export function RetirementCalculator() {
         ) : (
           <>
             <HeroResult
-              label={`Estimated at age ${retirementAge} · future dollars`}
+              label={`Estimated savings at age ${retirementAge}`}
               value={formatMoney(result.nestEgg)}
               note={
                 result.drawdownStatus === "depleted"
@@ -262,26 +262,25 @@ export function RetirementCalculator() {
                   label: "Years until retirement",
                   value: String(result.yearsToSave),
                 },
-                {
-                  label: `Illustrative ${withdrawalRatePercent}% amount`,
-                  value: `${formatMoney(result.safeAnnualWithdrawal)}/yr`,
-                },
+                ...(inflationPercent > 0
+                  ? [{
+                      label: "In today’s dollars",
+                      value: formatMoney(result.nestEgg / Math.pow(1 + inflationPercent / 100, result.yearsToSave)),
+                    }]
+                  : []),
               ]}
             />
             <div className="grid grid-cols-2 gap-4 rounded-xl border border-border bg-card p-5">
               <div>
-                <p className="text-sm text-muted">
-                  Illustrative monthly amount
-                </p>
-                <p className="mt-2 text-xl font-semibold">
-                  {formatMoney(result.safeMonthlyWithdrawal)}
-                </p>
+                <p className="text-sm text-muted">{withdrawalRatePercent}% rule income at {retirementAge}</p>
+                <p className="mt-2 text-xl font-semibold">{formatMoney(result.safeMonthlyWithdrawal)}/mo</p>
               </div>
               <div>
-                <p className="text-sm text-muted">Spending at retirement (future dollars)</p>
-                <p className="mt-2 text-xl font-semibold">
-                  {formatMoney(result.monthlyNeedAtRetirement)}
-                </p>
+                <p className="text-sm text-muted">Your spending at {retirementAge}</p>
+                <p className="mt-2 text-xl font-semibold">{formatMoney(result.monthlyNeedAtRetirement)}/mo</p>
+                {inflationPercent > 0 ? (
+                  <p className="mt-1 text-xs text-muted">{formatMoney(monthlyNeed)} today, grown {inflationPercent}% a year</p>
+                ) : null}
               </div>
             </div>
             <InteractiveChart model={chartModel!} />
@@ -293,7 +292,7 @@ export function RetirementCalculator() {
           <>
             <ResultDetailSection
               title="Retirement projection"
-              description="Milestone ages from this illustration. Accumulation and drawdown use the same returned series as the chart."
+              description="Your projected balance at key ages, while saving and after you start withdrawing."
             >
               <RetirementProjectionTable series={result.series} currentAge={currentAge} retirementAge={retirementAge} />
             </ResultDetailSection>
@@ -340,7 +339,7 @@ function RetirementProjectionTable({
         rows={rows.map((row) => ({
           key: `${row.phase}-${row.age}`,
           cells: {
-            age: Number(row.age.toFixed(row.age % 1 === 0 ? 0 : 1)),
+            age: row.age % 1 === 0 ? row.age : `About ${Math.floor(row.age)}`,
             phase: row.phase === "accumulation" ? "Accumulation" : "Drawdown",
             value: moneyCell(row.value, false),
           },

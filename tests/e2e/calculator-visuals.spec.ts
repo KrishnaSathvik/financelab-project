@@ -9,7 +9,7 @@ const cases = [
   {slug:'salary-hourly', input:'#salary', value:'85000', initial:'$75,000'},
   {slug:'loan-payoff', input:'#balance', value:'30000', initial:'$25,000'},
   {slug:'debt-snowball', input:'#budget', value:'900', initial:'$18,700'},
-  {slug:'net-worth', input:'input[aria-label="Checking & savings value"]', value:'15000', initial:'$150,000'},
+  {slug:'net-worth', input:'input[aria-label="Cash & savings value"]', value:'15000', initial:'$150,000'},
   {slug:'rent-vs-buy', input:'#price', value:'450000', initial:'$56,000'},
 ];
 const out='output/playwright/calculator-visuals-v1';

@@ -7,7 +7,7 @@ export function debtChart(result: DebtSnowballResult): ChartModel {
   const names = grouped ? [...result.ordered.slice(0, 5).map((debt) => debt.name), "Other debts (combined)"] : result.ordered.map((debt) => debt.name);
   return {
     title: "Remaining debt over time",
-    summary: `${money(result.totalDebt)} starting debt. ${result.status === "paid-off" ? `All balances reach zero in ${result.months} months.` : "Debt remains at the 600-month horizon."} Each layer is one debt; extras still cover every required minimum.`,
+    summary: `${money(result.totalDebt)} starting debt. ${result.status === "paid-off" ? `All balances reach zero in ${result.months} months.` : "Debt remains at the 600-month horizon."} Each coloured layer is one debt.`,
     views: [{
       id: "debts",
       label: "Remaining balances",
@@ -24,9 +24,10 @@ export function debtChart(result: DebtSnowballResult): ChartModel {
       })),
       markers: [
         { index: 0, label: "Start", chip: "Start", emphasis: true, style: "solid" },
-        ...result.payoffOrder.map((step) => ({
+        ...result.payoffOrder.map((step, order) => ({
           index: result.series.findIndex((row) => row.month === step.months),
           label: `${step.name} paid off · Month ${step.months}`,
+          ...(order < result.payoffOrder.length - 1 ? { chip: `${step.name} paid off` } : {}),
           style: "dashed" as const,
         })),
         ...(result.status === "paid-off" ? [{ index: result.series.length - 1, label: "Debt-free", chip: "Debt-free", emphasis: true, style: "solid" as const }] : []),

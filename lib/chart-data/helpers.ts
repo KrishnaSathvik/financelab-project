@@ -7,7 +7,7 @@ export const percent = (value: number, total: number) => (total > 0 ? (value / t
 
 export function composition(items: { name: string; amount: number }[], total: number, denominator: string): ChartView {
   const grouped = items.length > 6
-    ? [...items.slice(0, 5), { name: "Other categories (combined)", amount: items.slice(5).reduce((sum, item) => sum + item.amount, 0) }]
+    ? [...items.slice(0, 5), { name: `${items.length - 5} smaller categories`, amount: items.slice(5).reduce((sum, item) => sum + item.amount, 0) }]
     : items;
   return {
     id: "composition",

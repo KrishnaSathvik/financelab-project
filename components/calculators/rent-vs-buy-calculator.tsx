@@ -336,17 +336,28 @@ export function RentVsBuyCalculator() {
             <div className="rounded-2xl border border-border bg-card p-6">
               <p className="text-sm font-medium">After {result.yearsToStay} years</p>
               <dl className="mt-5 grid gap-5 sm:grid-cols-2">
-                <div><dt className="text-sm text-muted">Buyer net position</dt><dd className="mt-2 text-3xl font-semibold tracking-tight text-primary">{formatMoney(result.buyAtHorizon)}</dd></div>
-                <div><dt className="text-sm text-muted">Renter net position</dt><dd className="mt-2 text-3xl font-semibold tracking-tight text-warning">{formatMoney(result.rentAtHorizon)}</dd></div>
+                <div>
+                  <dt className="text-sm text-muted">If you buy {result.difference > 0 ? <span className="ml-1 rounded-full bg-positive-soft px-2 py-0.5 text-xs font-medium text-positive">Ahead</span> : null}</dt>
+                  <dd className="mt-2 text-3xl font-semibold tracking-tight">{formatMoney(result.buyAtHorizon)}</dd>
+                  <dd className="mt-1 text-xs text-muted">Home equity after selling, plus investments</dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-muted">If you rent {result.difference < 0 ? <span className="ml-1 rounded-full bg-positive-soft px-2 py-0.5 text-xs font-medium text-positive">Ahead</span> : null}</dt>
+                  <dd className="mt-2 text-3xl font-semibold tracking-tight">{formatMoney(result.rentAtHorizon)}</dd>
+                  <dd className="mt-1 text-xs text-muted">Investments from money not spent on buying</dd>
+                </div>
               </dl>
-              <p className="mt-6 border-t border-border pt-5 text-sm">Difference <strong className="ml-2 text-xl">{formatMoney(Math.abs(result.difference))}</strong></p>
-              <p className="mt-3 text-sm leading-6 text-muted">{result.difference === 0 ? "The two scenarios have the same estimated net position." : `Under these assumptions, the ${result.difference > 0 ? "buyer" : "renter"} position is approximately ${formatMoney(Math.abs(result.difference))} higher at year ${result.yearsToStay}.`}</p>
-              <details className="mt-5 text-sm"><summary className="min-h-11 content-center">Estimated crossover: {result.breakevenYear ? `Year ${result.breakevenYear}` : "Not within the modeled horizon"}</summary><p className="mt-2 leading-6 text-muted">The first sampled crossover can reverse later; compare your selected horizon. Buyer net position is the home’s sale value after selling costs, minus the loan balance, plus the owner investment portfolio. Renter net position is the renter investment portfolio under the same resource budget. Taxes are excluded.</p></details>
+              <p className="mt-6 border-t border-border pt-5 text-base font-medium" aria-live="polite">
+                {result.difference === 0
+                  ? `Buying and renting end up about even after ${result.yearsToStay} years.`
+                  : `${result.difference > 0 ? "Buying" : "Renting"} comes out ahead by ${formatMoney(Math.abs(result.difference))} after ${result.yearsToStay} years.`}
+              </p>
+              <details className="mt-5 text-sm"><summary className="min-h-11 content-center">{result.breakevenYear ? `Buying pulls ahead around year ${result.breakevenYear}` : "Buying doesn’t pull ahead within 30 years"}</summary><p className="mt-2 leading-6 text-muted">Buying: what the home would sell for after selling costs, minus the loan balance, plus anything the owner invests. Renting: the investments a renter builds with the down payment, closing costs and any monthly savings versus owning. Taxes are not included.</p></details>
             </div>
             <InteractiveChart model={chartModel!} />
             <ResultDetailSection
               title="Cost comparison"
-              description="Cash costs and invested difference at the selected horizon. The net-position chart remains separate."
+              description={`Money paid over ${result.yearsToStay} years on each path.`}
             >
               <ResultDataTable
                 caption="Cost comparison"
@@ -355,17 +366,24 @@ export function RentVsBuyCalculator() {
                   { key: "buy", label: "Buying" },
                   { key: "rent", label: "Renting" },
                 ]}
-                previewCount={6}
-                expandLabel="View full cost comparison"
-                collapseLabel="Show key rows"
-                rows={result.costRows.map((row) => ({
-                  key: row.label,
-                  cells: {
-                    label: row.label,
-                    buy: moneyCell(row.buy, false),
-                    rent: moneyCell(row.rent, false),
+                rows={[
+                  ...result.costRows.filter((row) => row.label !== "Invested upfront difference").map((row) => ({
+                    key: row.label,
+                    cells: {
+                      label: row.label,
+                      buy: row.buy ? moneyCell(row.buy, false) : "—",
+                      rent: row.rent ? moneyCell(row.rent, false) : "—",
+                    },
+                  })),
+                  {
+                    key: "total",
+                    cells: {
+                      label: "Total paid",
+                      buy: moneyCell(result.costRows.filter((row) => row.label !== "Invested upfront difference").reduce((sum, row) => sum + row.buy, 0), false),
+                      rent: moneyCell(result.costRows.filter((row) => row.label !== "Invested upfront difference").reduce((sum, row) => sum + row.rent, 0), false),
+                    },
                   },
-                }))}
+                ]}
               />
             </ResultDetailSection>
           </>

@@ -10,7 +10,7 @@ export function investmentChart(result: InvestmentResult): ChartModel {
     kind: "area" as const,
     stacked: !losses,
     columns: [
-      { label: "Contributed capital", tone: "primary" as const },
+      { label: "Money you put in", tone: "primary" as const },
       { label: "Modeled growth", tone: "growth" as const },
       { label: "Future value", plot: losses },
     ],

@@ -398,7 +398,7 @@ export const calculators: Record<CalculatorSlug, CalculatorDefinition> = {
     shortName: "Debt Snowball",
     description: "Create an estimated debt payoff schedule based on balance-first repayment.",
     subtitle:
-      "Organize debts from smallest balance to largest and estimate a snowball payoff schedule. This method is not universally best.",
+      "Organize debts from smallest balance to largest and estimate a snowball payoff schedule.",
     intro:
       "This calculator estimates a debt payoff schedule using your entered minimum payments, total monthly debt budget and selected snowball or avalanche method.",
     llmsSummary: "Estimate a debt payoff schedule using the debt snowball method.",

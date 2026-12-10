@@ -32,7 +32,6 @@ const defaults = {
   otherPretax: 0,
 };
 
-type PayFrequency = "hourly" | "weekly" | "biweekly" | "monthly" | "annual";
 
 export function SalaryCalculator() {
   const { calculate } = useCalculatorFlow();
@@ -47,7 +46,6 @@ export function SalaryCalculator() {
   const [traditional401k, setTraditional401k] = useState(defaults.traditional401k);
   const [healthInsurance, setHealthInsurance] = useState(defaults.healthInsurance);
   const [otherPretax, setOtherPretax] = useState(defaults.otherPretax);
-  const [frequency, setFrequency] = useState<PayFrequency>("monthly");
 
   const { result, error } = useMemo(
     () =>
@@ -66,7 +64,6 @@ export function SalaryCalculator() {
     [mode, annualSalary, hourlyRate, hoursPerWeek, weeksPerYear, filingStatus, taxYear, traditional401k, healthInsurance, otherPretax],
   );
   const tax = getTaxYearData(taxYear);
-  const selectedPeriod = result?.periods.find((item) => item.id === frequency) ?? result?.periods[1];
 
   useSharedInputs({ mode, annualSalary, hourlyRate, hoursPerWeek, weeksPerYear, filingStatus, taxYear, traditional401k, healthInsurance, otherPretax }, (shared) => { setMode(shared.mode); setAnnualSalary(shared.annualSalary); setHourlyRate(shared.hourlyRate); setHoursPerWeek(shared.hoursPerWeek); setWeeksPerYear(shared.weeksPerYear); setFilingStatus(shared.filingStatus); setTaxYear(shared.taxYear); setTraditional401k(shared.traditional401k); setHealthInsurance(shared.healthInsurance); setOtherPretax(shared.otherPretax); });
 
@@ -144,68 +141,59 @@ export function SalaryCalculator() {
               setTraditional401k(defaults.traditional401k);
               setHealthInsurance(defaults.healthInsurance);
               setOtherPretax(defaults.otherPretax);
-              setFrequency("monthly");
             }}
           />
         </div>
       }
       results={
-        !result || !selectedPeriod ? (
+        !result ? (
           <EmptyResults slug="salary-hourly" labels={["Estimated take-home", "Gross pay", "Taxes"]} />
         ) : (
           <>
-            <span className="inline-block rounded-full bg-primary-soft px-3 py-1 text-xs text-primary">{taxYear} federal estimate</span>
-            <p className="text-xs text-muted">Tax year {taxYear} sources: {tax.sources.map(source => <a key={source.id} href={source.url} target="_blank" rel="noreferrer" className="mr-3 underline">{source.title}</a>)}</p>
             <HeroResult
-              label="Estimated take-home"
-              value={selectedPeriod.isHourly ? `$${selectedPeriod.net.toFixed(2)}` : formatMoney(selectedPeriod.net)}
-              unit={frequency === "monthly" ? "/ month" : frequency === "annual" ? "/ year" : undefined}
-              note="Annualized federal and employee FICA estimate for one worker, including Additional Medicare Tax. State/local taxes and tax credits are excluded; this does not recreate W-4 withholding."
+              label={`Estimated take-home · ${taxYear} federal`}
+              value={formatMoney(result.netAnnual / 12)}
+              unit="/ month"
+              note="After federal income tax and employee FICA (Social Security and Medicare). State and local taxes are not included."
               stats={[
-                { label: "Annual gross", value: formatMoney(result.annualSalary) },
+                mode === "salary"
+                  ? { label: "Hourly rate (before tax)", value: `$${result.hourlyRate.toFixed(2)}` }
+                  : { label: "Annual salary (before tax)", value: formatMoney(result.annualSalary) },
+                mode === "salary"
+                  ? { label: "Annual salary", value: formatMoney(result.annualSalary) }
+                  : { label: "Hourly rate", value: `$${result.hourlyRate.toFixed(2)}` },
                 { label: "Federal income tax", value: formatMoney(result.federalTax) },
-                { label: "Employee FICA", value: formatMoney(result.fica) },
-                { label: "Qualifying pretax", value: formatMoney(result.pretax) },
+                { label: "Social Security + Medicare", value: formatMoney(result.fica) },
               ]}
             />
-            <div className="salary-frequency">
-              <p className="mb-2 text-sm font-medium">Pay frequency</p>
-              <SegmentedControl
-                label="Pay frequency"
-                value={frequency}
-                onChange={setFrequency}
-                options={[
-                  { value: "hourly", label: "Hourly" },
-                  { value: "weekly", label: "Weekly" },
-                  { value: "biweekly", label: "Biweekly" },
-                  { value: "monthly", label: "Monthly" },
-                  { value: "annual", label: "Annual" },
-                ]}
-              />
+            <div className="period-table">
+              <p className="mb-2 text-sm font-medium">Pay by period</p>
+              <dl className="period-metrics">
+                {result.periods.map((period) => (
+                  <div key={period.period}>
+                    <dt>{period.period}</dt>
+                    <dd>{period.isHourly ? `$${period.net.toFixed(2)}` : formatMoney(period.net)}</dd>
+                    <dd className="period-gross">{period.isHourly ? `$${period.gross.toFixed(2)}` : formatMoney(period.gross)} before tax</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-2 text-xs text-muted">Large numbers are take-home pay; smaller numbers are pay before tax.</p>
             </div>
-            <dl className="period-metrics">
-              {result.periods.map((period) => (
-                <div key={period.period}>
-                  <dt>{period.period}</dt>
-                  <dd>{period.isHourly ? `$${period.net.toFixed(2)}` : formatMoney(period.net)}</dd>
-                </div>
-              ))}
-            </dl>
             <InteractiveChart model={chartModel!} />
           </>
         )
       }
       analysis={
-        result && selectedPeriod ? (
+        result ? (
           <>
             <ResultDetailSection
               title="Pay & tax breakdown"
-              description="This reconciliation is the federal estimate behind take-home pay. State and local taxes are excluded."
+              description="How gross pay becomes take-home pay. State and local taxes are not included."
             >
               <BreakdownList
                 rows={[
                   { label: "Gross pay", value: moneyCell(result.annualSalary, false) },
-                  { label: "Pretax deductions", value: moneyCell(result.pretax, false) },
+                  ...(result.pretax > 0 ? [{ label: "Pretax deductions", value: moneyCell(result.pretax, false) }] : []),
                   { label: "Federal income tax", value: moneyCell(result.federalTax, false) },
                   { label: "Social Security", value: moneyCell(result.socialSecurity, false) },
                   { label: "Medicare", value: moneyCell(result.medicare, false) },
