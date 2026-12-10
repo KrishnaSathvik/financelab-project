@@ -8,13 +8,11 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { SITE_NAME } from "@/lib/site";
 
 const navItems = [
-  { href: "/#tools", label: "Calculators" },
   { href: "/guides", label: "Guides" },
   { href: "/how-it-works", label: "How it works" },
 ] as const;
 
 function isActive(pathname: string, href: string) {
-  if (href === "/#tools") return pathname.startsWith("/calculators/");
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

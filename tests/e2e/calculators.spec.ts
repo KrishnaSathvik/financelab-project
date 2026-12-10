@@ -68,7 +68,8 @@ test('tablet chrome uses the full nav and keeps calculator rows intact', async (
   await page.setViewportSize({ width: 768, height: 1000 });
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Open menu', exact: true })).toHaveCount(0);
-  await expect(page.locator('header').getByRole('link', { name: 'Calculators', exact: true })).toBeVisible();
+  await expect(page.locator('header').getByRole('link', { name: 'Guides', exact: true })).toBeVisible();
+  await expect(page.locator('header').getByRole('link', { name: 'Calculators', exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   await page.goto('/how-it-works');
   const nav = page.getByRole('navigation', { name: 'Calculator explanations' });
