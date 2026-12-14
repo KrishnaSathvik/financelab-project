@@ -22,13 +22,14 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   async redirects() {
-    // Sources now live with each calculator on /how-it-works; privacy and the
-    // disclaimer are sections of /about.
+    // Retired pages: the home page lists every calculator, and sources live
+    // with each calculator on /how-it-works.
     return [
       { source: "/calculators", destination: "/", permanent: true },
-    { source: "/sources", destination: "/how-it-works", permanent: true },
-      { source: "/privacy", destination: "/about#privacy", permanent: true },
-      { source: "/disclaimer", destination: "/about#disclaimer", permanent: true },
+      { source: "/sources", destination: "/how-it-works", permanent: true },
+      { source: "/about", destination: "/", permanent: true },
+      { source: "/privacy", destination: "/", permanent: true },
+      { source: "/disclaimer", destination: "/", permanent: true },
     ];
   },
   async headers() {

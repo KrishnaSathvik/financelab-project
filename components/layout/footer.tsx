@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { SITE_NAME } from "@/lib/site";
 import { CopyrightLine } from "@/components/layout/current-year";
@@ -7,13 +6,8 @@ export function Footer() {
   return (
     <footer className="border-t border-border bg-card">
       <div className="site-container py-9 sm:py-11">
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
-          <div className="flex items-center gap-3 text-base font-semibold sm:text-lg">
-            <BrandMark className="h-9 w-9 sm:h-10 sm:w-10" />{SITE_NAME}
-          </div>
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-7 text-[15px] text-muted sm:text-base">
-            <Link href="/about" className="hover:text-primary">About</Link>
-          </nav>
+        <div className="flex items-center gap-3 text-base font-semibold sm:text-lg">
+          <BrandMark className="h-9 w-9 sm:h-10 sm:w-10" />{SITE_NAME}
         </div>
         <p className="mt-4 text-sm leading-6 text-muted"><CopyrightLine fallback={new Date().getFullYear()} name={SITE_NAME} /></p>
       </div>

@@ -304,7 +304,6 @@ h1, h2, h3 {
 }
 .header-inner,
 .site-container,
-.trust-page,
 .guide-page {
   width: min(94vw, var(--container-wide));
   margin-inline: auto;
@@ -592,7 +591,6 @@ h1, h2, h3 {
   .site-container,
   .site-container-product,
   .site-container-reference,
-  .trust-page,
   .guide-page {
     width: calc(100% - 32px);
   }
@@ -1366,121 +1364,6 @@ button { min-width: 44px; }
   .guide-exhibit { padding: 16px; }
 }
 
-/* Footer pages: same shell and hero as the rest of the site. */
-.trust-page {
-  padding-bottom: 64px;
-}
-.trust-button {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 20px;
-  border-radius: 12px;
-  background: var(--brand);
-  color: var(--text-inverse);
-  font-size: 14px;
-  font-weight: 600;
-}
-.trust-button:hover { background: var(--brand-hover); }
-.trust-button-secondary {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 18px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--card);
-  font-size: 14px;
-  font-weight: 600;
-}
-.trust-section {
-  padding-block: 40px;
-  border-top: 1px solid var(--border);
-  scroll-margin-top: 100px;
-}
-.trust-section-intro,
-.trust-prose {
-  max-width: 720px;
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.75;
-}
-.trust-prose + .trust-prose { margin-top: 16px; }
-.trust-section h3 {
-  margin-top: 8px;
-  font-size: 16px;
-  font-weight: 600;
-}
-.trust-cta {
-  margin-top: 8px;
-  padding: 32px 0 8px;
-  border-top: 1px solid var(--border);
-}
-.trust-cta-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 20px;
-  align-items: center;
-  margin-top: 18px;
-}
-.principle-grid,
-.privacy-split {
-  display: grid;
-  gap: 16px;
-  margin-top: 24px;
-}
-.principle-card,
-.privacy-panel,
-.label-card,
-.clear-panel {
-  padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--card);
-}
-.principle-card h3,
-.privacy-panel h3,
-.label-card h3 {
-  margin-top: 12px;
-  font-size: 16px;
-  font-weight: 600;
-}
-.principle-card p,
-.privacy-panel p,
-.privacy-panel li,
-.label-card li {
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.65;
-}
-.principle-card svg,
-.privacy-section-icon {
-  color: var(--primary);
-}
-.privacy-panel ul,
-.label-card ul { margin-top: 14px; }
-.privacy-panel li,
-.label-card li {
-  display: flex;
-  gap: 10px;
-  margin-top: 10px;
-}
-.limit-list {
-  max-width: 720px;
-  margin-top: 16px;
-}
-.limit-list li {
-  display: flex;
-  gap: 10px;
-  margin-top: 10px;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.65;
-}
 .source-org {
   display: flex;
   align-items: center;
@@ -1489,58 +1372,6 @@ button { min-width: 44px; }
   font-size: 13px;
   line-height: 1.4;
   color: var(--muted);
-}
-.label-kicker {
-  color: var(--primary);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
-.clear-panel { max-width: 720px; margin-top: 20px; }
-.clear-panel p { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.65; }
-.clear-records {
-  margin-top: 14px;
-  color: var(--foreground);
-  font-size: 14px;
-  font-weight: 600;
-}
-.clear-confirm {
-  margin-top: 16px;
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface-subtle);
-}
-.clear-confirm p:first-child { color: var(--foreground); font-weight: 650; }
-.clear-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 16px;
-}
-.clear-danger {
-  background: var(--negative);
-  color: var(--text-inverse);
-}
-@media (min-width: 640px) {
-  .principle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 768px) {
-  .privacy-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 1024px) {
-  .principle-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (max-width: 767px) {
-  .trust-page {
-    padding-bottom: 48px;
-  }
-  .trust-section { padding-block: 32px; }
-  .trust-cta { padding: 24px 0 8px; }
-  .principle-card,
-  .privacy-panel,
-  .label-card,
-  .clear-panel { padding: 16px; }
 }
 
 .donut-total { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; pointer-events: none; font-size: 12px; color: var(--muted); }

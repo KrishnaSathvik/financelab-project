@@ -135,7 +135,6 @@ export function llmsTxt() {
     `- [Home](${SITE_URL}/)`,
     `- [Guides](${SITE_URL}/guides)`,
     `- [How it works](${SITE_URL}/how-it-works)`,
-    `- [About, privacy and disclaimer](${SITE_URL}/about)`,
     "",
     "## Calculators",
     "",

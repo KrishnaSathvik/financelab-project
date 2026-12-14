@@ -16,7 +16,7 @@ describe("responsive container tokens", () => {
   });
 
   it("uses fluid wide/product/reference shells instead of a shared 1200px cap", () => {
-    expect(css).toMatch(/\.header-inner,\s*\.site-container,\s*\.trust-page,\s*\.guide-page\s*\{[\s\S]*?width:\s*min\(94vw,\s*var\(--container-wide\)\)/);
+    expect(css).toMatch(/\.header-inner,\s*\.site-container,\s*\.guide-page\s*\{[\s\S]*?width:\s*min\(94vw,\s*var\(--container-wide\)\)/);
     expect(css).toMatch(/\.site-container-product\s*\{[\s\S]*?width:\s*min\(92vw,\s*var\(--container-product\)\)/);
     expect(css).toMatch(/\.site-container-reference\s*\{[\s\S]*?width:\s*min\(92vw,\s*var\(--container-reference\)\)/);
     expect(css).not.toMatch(/\.site-container\s*\{[\s\S]*?1200px/);

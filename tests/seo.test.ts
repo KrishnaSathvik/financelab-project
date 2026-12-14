@@ -71,7 +71,7 @@ describe("machine-readable SEO files", () => {
     expect(urls).toContain(SITE_URL);
     expect(urls.some((url) => url.endsWith("/calculators"))).toBe(false);
     expect(urls.some((url) => url.endsWith("/how-it-works"))).toBe(true);
-    expect(urls.some((url) => /\/(sources|privacy|disclaimer)$/.test(url))).toBe(false);
+    expect(urls.some((url) => /\/(sources|privacy|disclaimer|about)$/.test(url))).toBe(false);
     expect(urls.some((url) => url.endsWith("/guides"))).toBe(true);
     for (const calculator of calculatorList) {
       expect(urls.some((url) => url.endsWith(calculator.href))).toBe(true);

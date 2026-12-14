@@ -40,10 +40,10 @@ test('homepage, guide library and footer categories stay coherent', async ({ pag
   await expect(page.getByRole('heading', { name: 'APR vs APY vs Investment Return', exact: true })).toBeVisible();
   await page.goto('/calculators');
   await expect(page).toHaveURL(/\/$/);
-  const footer = page.getByRole('navigation', { name: 'Footer', exact: true });
-  await expect(footer.getByRole('link')).toHaveCount(1);
-  for (const [label, href] of [['About', '/about']]) {
-    await expect(footer.getByRole('link', { name: label, exact: true })).toHaveAttribute('href', href);
+  await expect(page.locator('footer').getByRole('link')).toHaveCount(0);
+  for (const path of ['/about', '/privacy', '/disclaimer']) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/$/);
   }
 
 });

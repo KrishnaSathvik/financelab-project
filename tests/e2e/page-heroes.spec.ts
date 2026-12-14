@@ -1,14 +1,12 @@
 import { test, expect } from '@playwright/test';
 
-for (const route of ['/', '/guides', '/how-it-works', '/about']) {
+for (const route of ['/', '/guides', '/how-it-works']) {
   test(`${route} has the shared responsive hero`, async ({ page }) => {
     await page.goto(route);
     const hero = page.locator('[data-page-hero]');
-    const textOnly = route === '/about';
     await expect(hero).toHaveCount(1);
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-    if (textOnly) await expect(hero.getByRole('img')).toHaveCount(0);
-    else await expect(hero.getByRole('img')).toBeVisible();
+    await expect(hero.getByRole('img')).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveCount(0);
     const name = route.slice(1) || 'home';
     for (const width of [1440, 390, 320]) {
@@ -21,9 +19,7 @@ for (const route of ['/', '/guides', '/how-it-works', '/about']) {
     for (const label of ['Guides', 'How it works']) await expect(header.getByRole('link', { name: label, exact: true })).toBeVisible();
     await header.getByRole('button', { name: 'Switch to dark mode' }).click();
     await expect(page.locator('html')).toHaveClass(/dark/);
-    if (textOnly) await expect(hero.getByRole('img')).toHaveCount(0);
-    else await expect(hero.getByRole('img')).toBeVisible();
-    if (route === '/about') await hero.screenshot({ path: 'output/playwright/shared-hero-about-dark.png', style: 'header.sticky { visibility: hidden; }' });
+    await expect(hero.getByRole('img')).toBeVisible();
   });
 }
 
@@ -33,8 +29,8 @@ test('navigating to another page opens at the top instead of scrolling from the 
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.locator('footer').scrollIntoViewIfNeeded();
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
-  await page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'About' }).click();
-  await expect(page).toHaveURL(/\/about$/);
+  await page.locator('header').getByRole('link', { name: 'How it works', exact: true }).click();
+  await expect(page).toHaveURL(/\/how-it-works$/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   expect(await page.evaluate(() => window.scrollY)).toBeLessThan(8);
 });

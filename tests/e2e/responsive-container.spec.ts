@@ -96,11 +96,6 @@ test.describe("responsive container pass v1", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
       await page.screenshot({ path: `${out}/how-it-works-${width}.png`, fullPage: true });
 
-      await page.goto("/about");
-      const about = await widthOf(page, ".trust-page");
-      expect(Math.abs(about - directory)).toBeLessThanOrEqual(2);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-      await page.screenshot({ path: `${out}/about-${width}.png`, fullPage: true });
     }
   });
 });
