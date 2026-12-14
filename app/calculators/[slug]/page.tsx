@@ -16,6 +16,9 @@ type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
+// Only known slugs exist; anything else is a real 404.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return calculatorSlugs.map((slug) => ({ slug }));
 }
@@ -23,7 +26,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const calculator = getCalculator(slug);
-  if (!calculator) return {};
+  if (!calculator) notFound();
   return {
     title: { absolute: calculator.title },
     description: calculator.metaDescription,

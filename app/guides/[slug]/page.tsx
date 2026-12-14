@@ -8,13 +8,16 @@ import { AUTHOR_NAME, GITHUB_URL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
+// Only known slugs exist; anything else is a real 404.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return guideList.map((guide) => ({ slug: guide.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const guide = getGuide((await params).slug);
-  if (!guide) return {};
+  if (!guide) notFound();
   return {
     title: guide.seoTitle,
     description: guide.description,

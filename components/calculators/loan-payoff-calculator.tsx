@@ -68,6 +68,12 @@ export function LoanPayoffCalculator() {
   const today = useToday();
   const payoffDate = today && addCalendarMonths(today, Number.isFinite(result?.accelerated.months) ? result!.accelerated.months : 0);
   const rateMessage = rateFieldMessage(annualRatePercent, 30);
+  // The first month's interest is the least a payment must cover for the balance to shrink.
+  const monthlyInterest = balance > 0 && annualRatePercent > 0 ? (balance * annualRatePercent) / 1200 : 0;
+  const paymentWarning =
+    monthlyInterest > 0 && monthlyPayment + extraPayment <= monthlyInterest
+      ? `Less than the ${formatMoney(Math.ceil(monthlyInterest))} of interest charged each month, so the balance grows.`
+      : undefined;
 
   useSharedInputs({
                 balance,
@@ -122,6 +128,7 @@ export function LoanPayoffCalculator() {
             prefix="$"
             value={monthlyPayment}
             onChange={setMonthlyPayment}
+            warning={paymentWarning}
           />
           <NumberField
             id="extra"
@@ -180,22 +187,22 @@ export function LoanPayoffCalculator() {
               value={
                 Number.isFinite(result.accelerated.months)
                   ? formatMonthYear(payoffDate, "long")
-                  : "—"
+                  : result.accelerated.status === "non-amortizing" ? "Not at this payment" : "Over 100 years"
               }
               note={
                 result.accelerated.status === "non-amortizing"
-                  ? "Payment does not reduce the remaining debt. The chart includes unpaid interest."
+                  ? `This payment never pays off the loan. Pay more than ${formatMoney(Math.ceil(monthlyInterest))} a month, the interest charged each month, to start reducing the balance.`
                   : result.accelerated.status === "horizon-exceeded"
-                    ? "Payoff was not reached within 1,200 months. Totals cover only the modeled period."
+                    ? "At this payment the loan isn't paid off within 100 years. Raise the payment to see a payoff date."
                     : `${formatDurationLong(result.accelerated.months)} from now, if payments start next month.`
               }
               tone="positive"
               stats={[
                 {
-                  label: result.accelerated.status === "paid-off" ? "Total interest you’ll pay" : "Interest through horizon",
-                  value: Number.isFinite(result.accelerated.interest)
+                  label: "Total interest you’ll pay",
+                  value: result.accelerated.status === "paid-off"
                     ? formatMoney(result.accelerated.interest)
-                    : "—",
+                    : "Keeps growing",
                 },
                 {
                   label: "Interest saved",
@@ -224,8 +231,8 @@ export function LoanPayoffCalculator() {
                 <p className="mt-1 text-sm text-muted">
                   {Number.isFinite(result.standard.months)
                     ? formatDurationLong(result.standard.months)
-                    : result.standard.status === "non-amortizing" ? "Never pays off" : "Beyond 1,200 months"}
-                  {Number.isFinite(result.standard.interest) ? ` · ${formatMoney(result.standard.interest)} interest` : ""}
+                    : result.standard.status === "non-amortizing" ? "Never pays off" : "Not paid off within 100 years"}
+                  {result.standard.status === "paid-off" ? ` · ${formatMoney(result.standard.interest)} interest` : ""}
                 </p>
               </div>
               <div className="rounded-2xl border border-primary/30 bg-card p-4">
@@ -236,8 +243,8 @@ export function LoanPayoffCalculator() {
                 <p className="mt-1 text-sm text-muted">
                   {Number.isFinite(result.accelerated.months)
                     ? formatDurationLong(result.accelerated.months)
-                    : "—"}
-                  {Number.isFinite(result.accelerated.interest) ? ` · ${formatMoney(result.accelerated.interest)} interest` : ""}
+                    : result.accelerated.status === "non-amortizing" ? "Never pays off" : "Not paid off within 100 years"}
+                  {result.accelerated.status === "paid-off" ? ` · ${formatMoney(result.accelerated.interest)} interest` : ""}
                 </p>
               </div>
             </div>

@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { LockKeyhole, SlidersHorizontal } from "lucide-react";
+import { FieldErrorsContext } from "@/components/calculator/field-errors";
+import { CALCULATOR_RESET_EVENT } from "@/components/calculator/share-bar";
+import type { FieldError } from "@/lib/validation/index";
 
 export function CalculatorActions({
   onReset,
@@ -28,6 +31,7 @@ export function CalculatorActions({
         onClick={() => {
           if (confirmReset && !window.confirm("Reset calculator to its default values?")) return;
           onReset();
+          window.dispatchEvent(new Event(CALCULATOR_RESET_EVENT));
         }}
         className="inline-flex h-12 w-full items-center justify-center rounded-xl border border-border bg-card text-sm font-medium text-foreground hover:bg-surface"
       >
@@ -36,6 +40,8 @@ export function CalculatorActions({
     </div>
   );
 }
+
+const NO_ERRORS: FieldError[] = [];
 
 export function CalculatorFrame({
   title,
@@ -49,7 +55,7 @@ export function CalculatorFrame({
   share,
   validationError,
 }: {
-  validationError?: string | null;
+  validationError?: FieldError[] | null;
   title: string;
   description: string;
   formTitle?: string;
@@ -81,6 +87,7 @@ export function CalculatorFrame({
           </span>
         </div>
       </header>
+      <FieldErrorsContext.Provider value={validationError ?? NO_ERRORS}>
       <div
         id="results"
         className="calculator-product"
@@ -93,8 +100,7 @@ export function CalculatorFrame({
           {formNote ? (
             <p className="mt-2 text-sm leading-6 text-muted">{formNote}</p>
           ) : null}
-          <div className="mt-6">{inputs}
-            {validationError ? <p role="alert" className="mt-4 text-sm text-negative">{validationError}</p> : null}</div>
+          <div className="mt-6">{inputs}</div>
         </section>
         <section className="calculator-summary" tabIndex={-1} aria-label="Results summary">
           {results}
@@ -102,6 +108,7 @@ export function CalculatorFrame({
         </div>
         {analysis ? <div className="calculator-analysis">{analysis}</div> : null}
       </div>
+      </FieldErrorsContext.Provider>
       {aside ? <aside className="mt-6">{aside}</aside> : null}
     </div>
   );

@@ -31,7 +31,8 @@ export function GuideHeader({
       <p className={`guide-meta ${categoryClass[guide.category]}`}>
         <span>{guide.category}</span>
         <span aria-hidden="true">·</span>
-        <span>{guide.readingTime} min read</span>
+        <span className="sr-only">{", "}</span>
+        <span>{`${guide.readingTime} min read`}</span>
       </p>
       <h1>{guide.title}</h1>
       <p className="guide-deck">{guide.intro}</p>

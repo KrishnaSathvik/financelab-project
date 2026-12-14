@@ -21,7 +21,8 @@ import { TAX_YEAR } from "@/lib/site";
 
 const defaults = {
   annualSalary: 75000,
-  hourlyRate: 36.06,
+  // Exactly $75,000 over 2,080 hours, so switching modes keeps the same pay.
+  hourlyRate: 75000 / 2080,
   hoursPerWeek: 40,
   weeksPerYear: 52,
   filingStatus: "single" as FilingStatus,
@@ -84,7 +85,14 @@ export function SalaryCalculator() {
           <SegmentedControl
             label="Convert"
             value={mode}
-            onChange={setMode}
+            onChange={(next) => {
+              if (next === mode) return;
+              const hours = hoursPerWeek * weeksPerYear;
+              // Carry the exact pay across, rounding only for display.
+              if (next === "hourly" && Number.isFinite(annualSalary) && hours > 0) setHourlyRate(annualSalary / hours);
+              if (next === "salary" && Number.isFinite(hourlyRate) && hours > 0) setAnnualSalary(Math.round(hourlyRate * hours * 100) / 100);
+              setMode(next);
+            }}
             options={[
               { value: "salary", label: "Salary → Hourly" },
               { value: "hourly", label: "Hourly → Salary" },

@@ -89,7 +89,8 @@ export function MortgageCalculator() {
                 value={homePrice}
                 onChange={(value) => {
                   setHomePrice(value);
-                  setDownPayment((value * downPercent) / 100);
+                  // Keep the down payment while the price is blank or mid-edit.
+                  if (Number.isFinite(value)) setDownPayment(Math.round(value * downPercent) / 100);
                 }}
               />
               <NumberField
@@ -99,7 +100,7 @@ export function MortgageCalculator() {
                 value={downPayment}
                 onChange={(value) => {
                   setDownPayment(value);
-                  setDownPercent(homePrice > 0 ? (value / homePrice) * 100 : 0);
+                  if (Number.isFinite(value) && homePrice > 0) setDownPercent((value / homePrice) * 100);
                 }}
               />
               <NumberField
@@ -110,7 +111,7 @@ export function MortgageCalculator() {
                 value={downPercent}
                 onChange={(value) => {
                   setDownPercent(value);
-                  setDownPayment((homePrice * value) / 100);
+                  if (Number.isFinite(value) && Number.isFinite(homePrice)) setDownPayment(Math.round(homePrice * value) / 100);
                 }}
               />
               <NumberField

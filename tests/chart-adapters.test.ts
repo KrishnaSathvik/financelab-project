@@ -148,3 +148,13 @@ it('chart series use semantic category tones rather than winner-loss colors', ()
   expect(rent.views[0].columns.map((c) => c.tone)).toEqual(['primary', 'growth', undefined]);
   expect(rent.views[1].columns.map((c) => c.tone)).toEqual(['primary', 'growth']);
 });
+
+it('loan chart stops at 10 years when no plan pays off, and at the last payoff otherwise', () => {
+  const never = loanChart(calculateLoanPayoff({ balance: 25000, annualRatePercent: 8, monthlyPayment: 100, extraPayment: 0 }));
+  expect(never.views[0].points.at(-1)!.x).toBe(120);
+  expect(never.summary).toContain('never pays off');
+  expect(never.summary).not.toContain('non-amortizing');
+  const rescued = loanChart(calculateLoanPayoff({ balance: 25000, annualRatePercent: 8, monthlyPayment: 100, extraPayment: 200 }));
+  const accelerated = calculateLoanPayoff({ balance: 25000, annualRatePercent: 8, monthlyPayment: 100, extraPayment: 200 }).accelerated.months;
+  expect(rescued.views[0].points.at(-1)!.x).toBe(accelerated);
+});

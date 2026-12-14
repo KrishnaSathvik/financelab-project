@@ -2,13 +2,16 @@
 
 import { parseNumberInput } from "@/lib/input-parser";
 import { useState } from "react";
+import { useFieldError } from "@/components/calculator/field-errors";
 
-function formatDisplay(value: number, step: string, group = true) {
+function formatDisplay(value: number, step: string, group = true, money = false) {
   if (!Number.isFinite(value)) return "";
   const stepDecimals = step.includes(".") ? step.split(".")[1]?.length ?? 0 : 0;
+  // Dollar amounts show whole dollars or cents (36.06, not 36.058); the stored value keeps full precision.
+  const cents = money && Math.round(value * 100) % 100 !== 0;
   return new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: Math.max(3, stepDecimals),
-    minimumFractionDigits: 0,
+    maximumFractionDigits: money ? 2 : Math.max(3, stepDecimals),
+    minimumFractionDigits: cents ? 2 : 0,
     useGrouping: group,
   }).format(value);
 }
@@ -26,6 +29,7 @@ export function NumberInput({
   className = "",
   invalid = false,
   describedBy,
+  money = false,
   ...aria
 }: {
   id?: string;
@@ -35,6 +39,7 @@ export function NumberInput({
   className?: string;
   invalid?: boolean;
   describedBy?: string;
+  money?: boolean;
   "aria-label"?: string;
   placeholder?: string;
 }) {
@@ -49,7 +54,7 @@ export function NumberInput({
       autoComplete="off"
       aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
-      value={focused ? draft : formatDisplay(value, step)}
+      value={focused ? draft : formatDisplay(value, step, true, money)}
       onFocus={(event) => {
         setDraft(event.currentTarget.value);
         setFocused(true);
@@ -94,8 +99,9 @@ export function NumberField({
   warning,
 }: NumberFieldProps) {
   const [touched, setTouched] = useState(false);
+  const calculationError = useFieldError(label);
   // A blank or half-typed value is only flagged once the user leaves the field.
-  const inputError = !Number.isFinite(value) ? (touched ? "Enter a valid number." : undefined) : error;
+  const inputError = !Number.isFinite(value) ? (touched ? "Enter a number." : undefined) : (error ?? calculationError);
   const message = inputError ?? warning ?? hint;
   const messageId = message ? `${id}-message` : undefined;
   const tone = inputError ? "negative" : warning ? "warning" : "border";
@@ -116,6 +122,7 @@ export function NumberField({
           value={value}
           onChange={onChange}
           step={step}
+          money={prefix === "$"}
           invalid={!!inputError}
           describedBy={messageId}
           className={`field-control h-12 w-full rounded-xl border bg-card text-base tabular-nums text-foreground transition placeholder:text-muted/70 ${
@@ -135,7 +142,8 @@ export function NumberField({
       {message ? (
         <span
           id={messageId}
-          role={inputError ? "alert" : undefined}
+          // Calculation errors are already announced by the results panel's list.
+          role={inputError && inputError !== calculationError ? "alert" : undefined}
           className={`mt-1 block text-sm ${inputError ? "text-negative" : warning ? "text-warning" : "text-muted"}`}
         >
           {!inputError && warning ? <span aria-hidden="true">⚠ </span> : null}

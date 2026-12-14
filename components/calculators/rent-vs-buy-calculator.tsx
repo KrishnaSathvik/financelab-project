@@ -334,15 +334,15 @@ export function RentVsBuyCalculator() {
         ) : (
           <>
             <div className="rounded-2xl border border-border bg-card p-6">
-              <p className="text-sm font-medium">After {result.yearsToStay} years</p>
+              <p className="text-sm font-medium">{`After ${result.yearsToStay} years`}</p>
               <dl className="mt-5 grid gap-5 sm:grid-cols-2">
                 <div>
-                  <dt className="text-sm text-muted">If you buy {result.difference > 0 ? <span className="ml-1 rounded-full bg-positive-soft px-2 py-0.5 text-xs font-medium text-positive">Ahead</span> : null}</dt>
+                  <dt className="text-sm text-muted">{result.difference > 0 ? <>If you buy<AheadBadge /></> : "If you buy"}</dt>
                   <dd className="mt-2 text-3xl font-semibold tracking-tight">{formatMoney(result.buyAtHorizon)}</dd>
                   <dd className="mt-1 text-xs text-muted">Home equity after selling, plus investments</dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-muted">If you rent {result.difference < 0 ? <span className="ml-1 rounded-full bg-positive-soft px-2 py-0.5 text-xs font-medium text-positive">Ahead</span> : null}</dt>
+                  <dt className="text-sm text-muted">{result.difference < 0 ? <>If you rent<AheadBadge /></> : "If you rent"}</dt>
                   <dd className="mt-2 text-3xl font-semibold tracking-tight">{formatMoney(result.rentAtHorizon)}</dd>
                   <dd className="mt-1 text-xs text-muted">Investments from money not spent on buying</dd>
                 </div>
@@ -377,10 +377,11 @@ export function RentVsBuyCalculator() {
                   })),
                   {
                     key: "total",
+                    // Sum the whole-dollar rows shown above so the total always matches them.
                     cells: {
                       label: "Total paid",
-                      buy: moneyCell(result.costRows.filter((row) => row.label !== "Invested upfront difference").reduce((sum, row) => sum + row.buy, 0), false),
-                      rent: moneyCell(result.costRows.filter((row) => row.label !== "Invested upfront difference").reduce((sum, row) => sum + row.rent, 0), false),
+                      buy: moneyCell(result.costRows.filter((row) => row.label !== "Invested upfront difference").reduce((sum, row) => sum + Math.round(row.buy), 0), false),
+                      rent: moneyCell(result.costRows.filter((row) => row.label !== "Invested upfront difference").reduce((sum, row) => sum + Math.round(row.rent), 0), false),
                     },
                   },
                 ]}
@@ -402,5 +403,15 @@ export function RentVsBuyCalculator() {
         ) : null
       }
     />
+  );
+}
+
+/** Visual "Ahead" pill; screen readers hear ", ahead" as part of the term. */
+function AheadBadge() {
+  return (
+    <>
+      <span className="sr-only">{", ahead"}</span>
+      <span aria-hidden="true" className="ml-2 rounded-full bg-positive-soft px-2 py-0.5 text-xs font-medium text-positive">Ahead</span>
+    </>
   );
 }

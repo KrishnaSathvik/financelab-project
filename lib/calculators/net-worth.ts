@@ -39,12 +39,12 @@ export const defaultAssets: LedgerItem[] = [
   { id: "cash", name: "Checking & savings", amount: 12000, group: "Cash" },
   { id: "invest", name: "Brokerage", amount: 45000, group: "Investments" },
   { id: "retire", name: "401(k)", amount: 38000, group: "Retirement" },
-  { id: "home", name: "Full home market value", amount: 42000, group: "Home" },
+  { id: "home", name: "Full home market value", amount: 360000, group: "Home" },
   { id: "car", name: "Vehicle", amount: 13000, group: "Vehicles" },
 ];
 
 export const defaultLiabilities: LedgerItem[] = [
-  { id: "mortgage", name: "Mortgage", amount: 52000, group: "Mortgage" },
+  { id: "mortgage", name: "Mortgage", amount: 280000, group: "Mortgage" },
   { id: "card", name: "Credit cards", amount: 4500, group: "Credit Cards" },
   { id: "auto", name: "Auto loan", amount: 23500, group: "Auto Loans" },
 ];

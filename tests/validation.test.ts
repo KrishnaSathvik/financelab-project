@@ -12,7 +12,22 @@ describe('shared validation contract', () => {
     expect(validate('mortgage', input).valid).toBe(false);
     const run = () => calculateMortgage(input as typeof mortgage);
     expect(run).toThrow(InputValidationError);
-    expect(evaluateCalculation(run)).toMatchObject({ result: null, error: expect.any(String) });
+    const { result, error } = evaluateCalculation(run);
+    expect(result).toBeNull();
+    expect(error).toEqual(expect.arrayContaining([expect.objectContaining({ field: 'homePrice', label: 'Home price' })]));
+    // People see plain language, never engine field names.
+    for (const item of error!) expect(item.message).not.toMatch(/homePrice|downPayment|finite/);
+  });
+  it('labels each error with the field people see and a plain reason', () => {
+    const result = validate('mortgage', { ...mortgage, homePrice: 1e13, annualRatePercent: -1 });
+    expect(result.valid).toBe(false);
+    if (result.valid) return;
+    expect(result.errors).toEqual([
+      { field: 'homePrice', label: 'Home price', message: 'Must be 1,000,000,000,000 or less.' },
+      { field: 'annualRatePercent', label: 'Interest rate', message: 'Can’t be negative.' },
+    ]);
+    const blank = validate('mortgage', { ...mortgage, homePrice: NaN });
+    expect(blank.valid ? [] : blank.errors).toEqual([{ field: 'homePrice', label: 'Home price', message: 'Enter a number.' }]);
   });
   it('rejects the same invalid object from a shared link', () => {
     const restored = decodeSharePayload(encodeSharePayload({ ...mortgage, downPayment: -10 }));

@@ -8,7 +8,7 @@ export function LearningCard({ guide }: { guide: GuideDefinition }) {
   const preview = guidePreviews[guide.slug];
   return (
     <Link href={guide.href} className="learning-card">
-      <p className="learning-category">{guide.category} · {guide.readingTime} min read</p>
+      <p className="learning-category">{`${guide.category} · ${guide.readingTime} min read`}</p>
       <h3>{guide.title}</h3>
       <p className="learning-description">{guide.summary}</p>
       <span className="learning-cta">Read guide →</span>
